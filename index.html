@@ -492,7 +492,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- 彈窗 1：TA 正式圖紙高清快速預覽器 (Google Drive CDN 加速)   -->
+    <!-- 彈窗 1：TA 正式圖紙高清快速預覽器 (2D 工程平面佈置圖)      -->
     <!-- ========================================================= -->
     <div id="taPreviewModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
@@ -518,7 +518,7 @@
             <div id="taPreviewViewport" class="flex-1 bg-slate-200 overflow-auto flex items-center justify-center p-4 min-h-[420px] relative">
                 <div id="taPreviewLoading" class="hidden absolute inset-0 bg-slate-100/80 flex flex-col items-center justify-center gap-2 z-10">
                     <div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                    <span class="text-xs font-semibold text-slate-600">正在透過 CDN 載入高清 TA 圖紙...</span>
+                    <span class="text-xs font-semibold text-slate-600">正在載入 2D 工程圖紙...</span>
                 </div>
                 <div id="taPreviewStage" class="transition-transform duration-150 origin-center bg-white shadow-xl rounded-xl p-3 border border-slate-300"></div>
             </div>
@@ -550,6 +550,23 @@
                     <input type="url" id="inputSheetModelsUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=123456&single=true&output=csv" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono text-[11px] focus:border-blue-500 focus:outline-none">
                 </div>
 
+                <div class="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-xl p-3">
+                    <div>
+                        <div class="font-bold text-blue-900">備用方案：直接上傳電腦中的 CSV 檔案</div>
+                        <div class="text-[11px] text-blue-700">不受任何網路或權限阻擋，匯入後自動寫入本地快取秒開</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <label class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer transition">
+                            匯入 TA CSV
+                            <input type="file" accept=".csv" class="hidden" onchange="handleLocalCsvUpload(event, 'ta')">
+                        </label>
+                        <label class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-bold cursor-pointer transition">
+                            匯入車款 CSV
+                            <input type="file" accept=".csv" class="hidden" onchange="handleLocalCsvUpload(event, 'models')">
+                        </label>
+                    </div>
+                </div>
+
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-[11px] text-slate-600">
                     <div class="font-bold text-slate-800">Google Sheets 標準欄位標題（layout_json 與 tracks_json 可留空）：</div>
                     <div class="font-mono bg-white p-2 rounded border border-slate-200 overflow-x-auto whitespace-nowrap">
@@ -570,8 +587,18 @@
 
     <script>
         // ==========================================
-        // 1. 多車款底盤資料庫與預設參數 (單位: mm)
+        // 0. 系統常數、預設 Google Sheets CSV 連結與狀態初始化
         // ==========================================
+        const DEFAULT_SHEET_TA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTeiKr-uXxua6_jf6ivVFzBoYO9JSGYXj6N04kuvwQrx2NDFYJZ5Yj_IJyxham7qVjYrd3wi6v--3dl/pub?output=csv';
+        const DEFAULT_SHEET_MODELS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT5bk8ynjbw2hmQG9DpLgf6Gg1UWLu8r-v12RuaoGTbjDspPtbK-JAGlWnQTA3XLM5b8pa5FPd_bBej/pub?output=csv';
+
+        const CACHE_KEYS = {
+            MODELS: 'rehab_bus_models_v1',
+            TA_RECORDS: 'rehab_bus_ta_records_v1',
+            SHEET_TA_URL: 'rehab_bus_sheet_ta_url_v1',
+            SHEET_MODELS_URL: 'rehab_bus_sheet_models_url_v1'
+        };
+
         const DEFAULT_DIMS = {
             cabinLength: 5300,
             cabinWidth: 1845,
@@ -580,37 +607,53 @@
             stepWidth: 380,
             seatWidth: 425,
             seatDepth: 460,
-            seatPitch: 700,
+            seatPitch: 720,
             wcWidth: 700,
-            wcLength: 1080,
-            archWidth: 470,
-            archDepth: 720,
-            archHeight: 180,
+            wcLength: 1100,
             archY: 3000,
+            archDepth: 720,
+            archWidth: 470,
+            archHeight: 180,
             liftWidth: 800,
             liftLenInner: 1530,
             liftLenOuter: 1945,
             trackPitch: 110
         };
 
+        const ZONES = [
+            { id: 'left-front', name: '左輪拱前區 (Left-Front)', shortName: '左前區', desc: '左側梯級後方至左後輪拱之間' },
+            { id: 'left-rear', name: '左輪拱後區 (Left-Rear)', shortName: '左後區', desc: '左後輪拱後方至車尾之間' },
+            { id: 'center', name: '中央主通道區 (Center Aisle)', shortName: '中央區', desc: '車廂中央主要輪椅及快拆通道' },
+            { id: 'right-front', name: '右輪拱前區 (Right-Front)', shortName: '右前區', desc: '駕駛室後方至右後輪拱之間 (支援單/雙排)' },
+            { id: 'right-rear', name: '右輪拱後區 (Right-Rear)', shortName: '右後區', desc: '右後輪拱後方至車尾之間' }
+        ];
+
         const BUILTIN_VEHICLE_MODELS = [
             {
                 model_id: 'MODEL_FRONT_DOOR_5300',
                 name: '標準前門長陣復康巴 (5300×1845mm · 左前門)',
                 hasFrontLeftRearFacing: false,
-                dims: { ...DEFAULT_DIMS, cabinLength: 5300, cabinWidth: 1845, stepY: 0, stepLength: 730, stepWidth: 380, archY: 3000 }
+                dims: { ...DEFAULT_DIMS }
             },
             {
                 model_id: 'MODEL_MID_DOOR_COASTER',
                 name: '中門較後復康巴 (5550×1900mm · 含左頭倒後椅位)',
                 hasFrontLeftRearFacing: true,
-                dims: { ...DEFAULT_DIMS, cabinLength: 5550, cabinWidth: 1900, stepY: 820, stepLength: 780, stepWidth: 420, archY: 3250 }
+                dims: {
+                    ...DEFAULT_DIMS,
+                    cabinLength: 5550,
+                    cabinWidth: 1900,
+                    stepY: 820,
+                    stepLength: 780,
+                    stepWidth: 420,
+                    archY: 3250
+                }
             }
         ];
 
         const BUILTIN_TA_RECORDS = [
             {
-                ta_id: 'ta_001',
+                ta_id: 'ta_builtin_1',
                 model_id: 'MODEL_FRONT_DOOR_5300',
                 ta_cert_no: 'HK-VTA-2025-088',
                 drawing_no: 'SL-CAD-2025-11S5W-R2',
@@ -619,7 +662,7 @@
                 wheelchairs: 5,
                 seat_brand_model: 'Ustun / Schnierle M1 固定及快拆系統',
                 lift_brand_model: 'BraunAbility Century (800×1530/1945mm)',
-                remarks: '中央3輪椅靠右 + 左右輪拱後各1輪椅 · Q\'Straint QRT-360 固定帶',
+                remarks: "中央3輪椅靠右 + 左右輪拱後各1輪椅 · Q'Straint QRT-360 固定帶",
                 tracks: { 'left-front': 1, 'left-rear': 2, 'center': 4, 'right-front': 2, 'right-rear': 2 },
                 drawing_url: '',
                 items: [
@@ -642,7 +685,7 @@
                 ]
             },
             {
-                ta_id: 'ta_002',
+                ta_id: 'ta_builtin_2',
                 model_id: 'MODEL_FRONT_DOOR_5300',
                 ta_cert_no: 'HK-VTA-2025-104',
                 drawing_no: 'SL-CAD-2025-19S0W-R1',
@@ -677,39 +720,7 @@
                 ]
             },
             {
-                ta_id: 'ta_003',
-                model_id: 'MODEL_FRONT_DOOR_5300',
-                ta_cert_no: 'HK-VTA-2025-112',
-                drawing_no: 'SL-CAD-2025-13S3W-R1',
-                title: '13座 + 3輪椅 (輪拱固定椅版)',
-                seats: 13,
-                wheelchairs: 3,
-                seat_brand_model: 'Ustun M1 高背椅 (含輪拱加高座架)',
-                lift_brand_model: 'Dhollandia DH-PH2 (800×1530mm)',
-                remarks: '左右後輪拱上方各加裝1張固定椅 + 中央3輪椅',
-                tracks: { 'left-front': 1, 'left-rear': 2, 'center': 4, 'right-front': 2, 'right-rear': 2 },
-                drawing_url: '',
-                items: [
-                    { id: 's1', type: 'seat', zone: 'left-front', subCol: 'default', y: 780, isQuickRelease: false },
-                    { id: 's2', type: 'seat', zone: 'left-front', subCol: 'default', y: 1340, isQuickRelease: false },
-                    { id: 's3', type: 'seat', zone: 'left-front', subCol: 'default', y: 1900, isQuickRelease: false },
-                    { id: 's4', type: 'seat', zone: 'left-front', subCol: 'default', y: 2460, isQuickRelease: false },
-                    { id: 's_arch_l', type: 'seat', zone: 'left-rear', subCol: 'default', y: 3130, isQuickRelease: false, onArch: true },
-                    { id: 's5', type: 'seat', zone: 'left-rear', subCol: 'default', y: 3820, isQuickRelease: true },
-                    { id: 's6', type: 'seat', zone: 'left-rear', subCol: 'default', y: 4460, isQuickRelease: true },
-                    { id: 's7', type: 'seat', zone: 'right-front', subCol: 'default', y: 120, isQuickRelease: false },
-                    { id: 's8', type: 'seat', zone: 'right-front', subCol: 'default', y: 700, isQuickRelease: false },
-                    { id: 's9', type: 'seat', zone: 'right-front', subCol: 'default', y: 1280, isQuickRelease: false },
-                    { id: 's10', type: 'seat', zone: 'right-front', subCol: 'default', y: 1860, isQuickRelease: false },
-                    { id: 's11', type: 'seat', zone: 'right-front', subCol: 'default', y: 2440, isQuickRelease: false },
-                    { id: 's_arch_r', type: 'seat', zone: 'right-rear', subCol: 'default', y: 3130, isQuickRelease: false, onArch: true },
-                    { id: 'w1', type: 'wheelchair', zone: 'center', subCol: 'default', y: 950 },
-                    { id: 'w2', type: 'wheelchair', zone: 'center', subCol: 'default', y: 2150 },
-                    { id: 'w3', type: 'wheelchair', zone: 'center', subCol: 'default', y: 3350 }
-                ]
-            },
-            {
-                ta_id: 'ta_004',
+                ta_id: 'ta_builtin_3',
                 model_id: 'MODEL_MID_DOOR_COASTER',
                 ta_cert_no: 'HK-VTA-2026-015',
                 drawing_no: 'SL-CAD-2026-18S2W-RF',
@@ -746,90 +757,131 @@
             }
         ];
 
-        const CACHE_KEYS = {
-            MODELS: 'rehab_bus_models_cache_v1',
-            TA_RECORDS: 'rehab_bus_ta_cache_v1',
-            SHEET_TA_URL: 'rehab_bus_sheet_ta_url_v1',
-            SHEET_MODELS_URL: 'rehab_bus_sheet_models_url_v1'
-        };
-
         let vehicleModels = [...BUILTIN_VEHICLE_MODELS];
         let taRecords = [...BUILTIN_TA_RECORDS];
-        let activeModelId = vehicleModels[0].model_id;
-        let activeTaRecord = taRecords[0];
+        let activeModelId = BUILTIN_VEHICLE_MODELS[0].model_id;
+        let activeTaRecord = BUILTIN_TA_RECORDS[0];
         let isModifiedFromTa = false;
 
         let dims = { ...DEFAULT_DIMS };
+        let zoneTracks = { ...BUILTIN_TA_RECORDS[0].tracks };
+        let items = JSON.parse(JSON.stringify(BUILTIN_TA_RECORDS[0].items));
+        let selectedId = null;
         let showDimensions = true;
         let is2DHorizontal = false;
-        let selectedId = null;
-        let currentPresetName = taRecords[0].title;
-        let currentViewMode = '2d';
         let currentAppPage = 'home';
-
-        const ZONES = [
-            { id: 'left-front',  name: '1. 左輪拱前區', shortName: '左前區', defaultTracks: 1, desc: '左側上落門後方至左後輪拱前' },
-            { id: 'left-rear',   name: '2. 左輪拱後區', shortName: '左後區', defaultTracks: 2, desc: '左後輪拱後方至車尾（可放座椅或輪椅）' },
-            { id: 'center',      name: '3. 中央主通道區', shortName: '中央區', defaultTracks: 4, desc: '靠向右側座椅之多軌區（縱向輪椅/雙排椅）' },
-            { id: 'right-front', name: '4. 右輪拱前區', shortName: '右前區', defaultTracks: 2, desc: '駕駛座後方至右後輪拱前（1-4軌可選）' },
-            { id: 'right-rear',  name: '5. 右輪拱後區', shortName: '右後區', defaultTracks: 2, desc: '右後輪拱後方至車尾（可放座椅或輪椅）' }
-        ];
-
-        let zoneTracks = { ...taRecords[0].tracks };
-        let items = JSON.parse(JSON.stringify(taRecords[0].items));
+        let currentViewMode = '2d';
+        let currentPresetName = BUILTIN_TA_RECORDS[0].title;
 
         // ==========================================
-        // 1A. 無需 layout_json 時的自動佈局演算引擎 (方案三)
+        // 1A. 無需 layout_json 時的自動佈局演算引擎 (支援依據 tracks_json 分區排位)
         // ==========================================
-        function buildAutoLayoutState(targetS, targetW, targetDims, preferRearFacing = false) {
-            const genTracks = { 'left-front': 1, 'left-rear': 2, 'center': 4, 'right-front': 2, 'right-rear': 2 };
+        function buildAutoLayoutState(targetS, targetW, targetDims, preferRearFacing = false, customTracks = null) {
+            const hasCustomTracks = customTracks && typeof customTracks === 'object';
+            const genTracks = hasCustomTracks
+                ? { 'left-front': 1, 'left-rear': 2, 'center': 4, 'right-front': 2, 'right-rear': 2, ...customTracks }
+                : { 'left-front': 1, 'left-rear': 2, 'center': 4, 'right-front': 2, 'right-rear': 2 };
+
             const newItems = [];
             let remW = Math.max(0, targetW);
             let remS = Math.max(0, targetS);
             let idCounter = 1;
 
+            const archBottom = targetDims.archY + targetDims.archDepth;
+            const rearTotalSpace = targetDims.cabinLength - archBottom;
+            const preferRightFrontDual = hasCustomTracks && genTracks['right-front'] >= 3;
+            const canFitSeatAndWcInRear = !preferRightFrontDual && rearTotalSpace >= (targetDims.seatDepth + targetDims.wcLength - 20);
+
+            // 1. 優先安排左右輪拱後區輪椅 (最多左右各 1 架)
+            const rearWcY = canFitSeatAndWcInRear
+                ? Math.min(targetDims.cabinLength - targetDims.wcLength, archBottom + targetDims.seatDepth + 40)
+                : (archBottom + 80);
+
             if (remW > 0) {
-                newItems.push({ id: 'aw' + idCounter++, type: 'wheelchair', zone: 'left-rear', subCol: 'default', y: targetDims.archY + targetDims.archDepth + 520 });
+                newItems.push({ id: 'aw' + idCounter++, type: 'wheelchair', zone: 'left-rear', subCol: 'default', y: rearWcY });
                 remW--;
             }
             if (remW > 0) {
-                newItems.push({ id: 'aw' + idCounter++, type: 'wheelchair', zone: 'right-rear', subCol: 'default', y: targetDims.archY + targetDims.archDepth + 520 });
+                newItems.push({ id: 'aw' + idCounter++, type: 'wheelchair', zone: 'right-rear', subCol: 'default', y: rearWcY });
                 remW--;
             }
 
-            let centerY = 760;
-            while (remW > 0 && centerY + targetDims.wcLength <= targetDims.cabinLength) {
-                newItems.push({ id: 'aw' + idCounter++, type: 'wheelchair', zone: 'center', subCol: 'default', y: centerY });
-                centerY += targetDims.wcLength + 80;
-                remW--;
+            // 2. 中央主通道區輪椅 (依剩餘輪椅數量動態調整起始位置與間距，最多可排 3 架)
+            const centerWcCount = Math.min(remW, 3);
+            if (centerWcCount > 0) {
+                const wcGap = centerWcCount >= 3 ? 60 : 120;
+                let centerY = centerWcCount >= 3 ? 740 : 950;
+                for (let k = 0; k < centerWcCount; k++) {
+                    if (centerY + targetDims.wcLength <= targetDims.cabinLength + 20) {
+                        newItems.push({ id: 'aw' + idCounter++, type: 'wheelchair', zone: 'center', subCol: 'default', y: centerY });
+                        centerY += targetDims.wcLength + wcGap;
+                        remW--;
+                    }
+                }
             }
 
-            let lfY = targetDims.stepY + targetDims.stepLength + 50;
+            // 3. 若仍有超過 5 架輪椅，配置於左輪拱前區
+            let lfY = targetDims.stepY + targetDims.stepLength + 40;
             while (remW > 0 && lfY + targetDims.wcLength <= targetDims.archY) {
-                genTracks['left-front'] = 2;
+                if (!hasCustomTracks) genTracks['left-front'] = 2;
                 newItems.push({ id: 'aw' + idCounter++, type: 'wheelchair', zone: 'left-front', subCol: 'default', y: lfY });
-                lfY += targetDims.wcLength + 80;
+                lfY += targetDims.wcLength + 60;
                 remW--;
             }
 
+            // 4. 左頭倒後固定座椅 (中門較後車型)
             if (remS > 0 && (preferRearFacing || targetDims.stepY >= targetDims.seatDepth + 80)) {
                 newItems.push({ id: 'as_rf_' + idCounter++, type: 'seat', zone: 'left-front', subCol: 'default', y: 140, isQuickRelease: false, rearFacing: true });
                 remS--;
             }
 
+            // 5. 計算右前區與左前區標準外側座椅 (若目標座位較多則採用緊湊排距)
+            const compactPitch = remS >= 10 ? 540 : 580;
+            const useDualSubColRF = genTracks['right-front'] >= 3;
+
             let rfY = 120;
             while (remS > 0 && rfY + targetDims.seatDepth <= targetDims.archY) {
-                newItems.push({ id: 'as' + idCounter++, type: 'seat', zone: 'right-front', subCol: 'default', y: rfY, isQuickRelease: false });
-                rfY += 580;
+                newItems.push({
+                    id: 'as' + idCounter++,
+                    type: 'seat',
+                    zone: 'right-front',
+                    subCol: useDualSubColRF ? 'outer' : 'default',
+                    y: rfY,
+                    isQuickRelease: false
+                });
+                rfY += compactPitch;
                 remS--;
             }
 
             while (remS > 0 && lfY + targetDims.seatDepth <= targetDims.archY) {
                 newItems.push({ id: 'as' + idCounter++, type: 'seat', zone: 'left-front', subCol: 'default', y: lfY, isQuickRelease: false });
-                lfY += 560;
+                lfY += compactPitch - 10;
                 remS--;
             }
 
+            // 6. 若右前區已設定 4 軌雙排 (useDualSubColRF)，優先在右前內側排列快拆椅
+            if (remS > 0 && useDualSubColRF) {
+                let innerY = 700;
+                while (remS > 0 && innerY + targetDims.seatDepth <= targetDims.archY) {
+                    newItems.push({ id: 'as' + idCounter++, type: 'seat', zone: 'right-front', subCol: 'inner', y: innerY, isQuickRelease: true });
+                    innerY += compactPitch;
+                    remS--;
+                }
+            }
+
+            // 7. 左右輪拱後區座椅 (放在輪拱後方、輪椅前方，如 11+5 / 12+5 標準混載擺法)
+            ['left-rear', 'right-rear'].forEach(z => {
+                const wcInZone = newItems.find(i => i.zone === z && i.type === 'wheelchair');
+                let ry = archBottom + 30;
+                const maxRy = wcInZone ? wcInZone.y : targetDims.cabinLength;
+                while (remS > 0 && ry + targetDims.seatDepth <= maxRy + 10) {
+                    newItems.push({ id: 'as' + idCounter++, type: 'seat', zone: z, subCol: 'default', y: ry, isQuickRelease: false });
+                    ry += targetDims.seatDepth + 50;
+                    remS--;
+                }
+            });
+
+            // 8. 若仍有剩餘座位，利用後輪拱上方固定椅位
             const archSeatY = Math.round(targetDims.archY + (targetDims.archDepth - targetDims.seatDepth) / 2);
             if (remS > 0) {
                 newItems.push({ id: 'as' + idCounter++, type: 'seat', zone: 'left-rear', subCol: 'default', y: archSeatY, isQuickRelease: false, onArch: true });
@@ -840,23 +892,18 @@
                 remS--;
             }
 
-            ['left-rear', 'right-rear'].forEach(z => {
-                const hasWc = newItems.some(i => i.zone === z && i.type === 'wheelchair');
-                let ry = targetDims.archY + targetDims.archDepth + 40;
-                const maxRy = hasWc ? (targetDims.archY + targetDims.archDepth + 500) : targetDims.cabinLength;
-                while (remS > 0 && ry + targetDims.seatDepth <= maxRy) {
-                    newItems.push({ id: 'as' + idCounter++, type: 'seat', zone: z, subCol: 'default', y: ry, isQuickRelease: true });
-                    ry += targetDims.seatDepth + 60;
-                    remS--;
-                }
-            });
-
-            if (remS > 0) {
+            // 9. 若仍有更多座位且尚未啟用右前雙排，自動啟用右前區雙排快拆椅 (4軌)
+            if (remS > 0 && !useDualSubColRF) {
                 genTracks['right-front'] = 4;
+                newItems.forEach(it => {
+                    if (it.zone === 'right-front' && it.type === 'seat' && it.subCol === 'default') {
+                        it.subCol = 'outer';
+                    }
+                });
                 let innerY = 700;
                 while (remS > 0 && innerY + targetDims.seatDepth <= targetDims.archY) {
                     newItems.push({ id: 'as' + idCounter++, type: 'seat', zone: 'right-front', subCol: 'inner', y: innerY, isQuickRelease: true });
-                    innerY += 580;
+                    innerY += compactPitch;
                     remS--;
                 }
             }
@@ -939,143 +986,236 @@
             return rows;
         }
 
+        function normalizeCsvFetchUrl(rawUrl) {
+            if (!rawUrl) return '';
+            const trimmed = rawUrl.trim();
+            const driveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+            if (driveMatch && driveMatch[1]) {
+                return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
+            }
+            const sheetMatch = trimmed.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+            if (sheetMatch && sheetMatch[1] && !trimmed.includes('/pub') && !trimmed.includes('output=csv')) {
+                const gidMatch = trimmed.match(/gid=(\d+)/);
+                const gidParam = gidMatch ? `&gid=${gidMatch[1]}` : '';
+                return `https://docs.google.com/spreadsheets/d/${sheetMatch[1]}/export?format=csv${gidParam}`;
+            }
+            return trimmed;
+        }
+
+        async function fetchCsvTextWithFallback(rawUrl) {
+            const baseUrl = normalizeCsvFetchUrl(rawUrl);
+            const sep = baseUrl.includes('?') ? '&' : '?';
+            const directUrl = `${baseUrl}${sep}_t=${Date.now()}`;
+            const candidates = [
+                directUrl,
+                `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(directUrl)}`,
+                `https://corsproxy.io/?${encodeURIComponent(directUrl)}`,
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`
+            ];
+
+            let lastError = null;
+            for (const url of candidates) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 7000);
+                    const res = await fetch(url, { signal: controller.signal });
+                    clearTimeout(timer);
+
+                    if (res.ok) {
+                        const txt = await res.text();
+                        const trimmed = txt.trim();
+                        if (trimmed && !trimmed.startsWith('<!DOCTYPE') && !trimmed.startsWith('<html')) {
+                            return txt;
+                        }
+                        lastError = new Error('回傳內容為網頁而非 CSV，請確認檔案權限已設為「知道連結的任何人均可檢視」');
+                    }
+                } catch (e) {
+                    lastError = e;
+                }
+            }
+
+            throw lastError || new Error('無法連線至雲端 CSV（受跨域 CORS 或網路限制，可改用「匯入本地 CSV」）');
+        }
+
+        function applyParsedModelsCsv(textM) {
+            const rowsM = parseCSVRows(textM);
+            if (rowsM.length <= 1) return false;
+            const headers = rowsM[0].map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+            const parsedModels = rowsM.slice(1).filter(r => r[0]).map(r => {
+                const getCol = (name, def = '') => {
+                    const idx = headers.indexOf(name);
+                    return idx >= 0 && r[idx] !== undefined ? r[idx] : def;
+                };
+                return {
+                    model_id: getCol('model_id'),
+                    name: getCol('name', getCol('model_id')),
+                    hasFrontLeftRearFacing: getCol('has_front_left_rear_facing', 'false').toLowerCase() === 'true',
+                    dims: {
+                        ...DEFAULT_DIMS,
+                        cabinLength: parseInt(getCol('cabin_length', 5300)) || 5300,
+                        cabinWidth: parseInt(getCol('cabin_width', 1845)) || 1845,
+                        stepY: parseInt(getCol('step_y', 0)) || 0,
+                        stepLength: parseInt(getCol('step_length', 730)) || 730,
+                        stepWidth: parseInt(getCol('step_width', 380)) || 380,
+                        archY: parseInt(getCol('arch_y', 3000)) || 3000,
+                        archDepth: parseInt(getCol('arch_depth', 720)) || 720,
+                        archWidth: parseInt(getCol('arch_width', 470)) || 470,
+                        archHeight: parseInt(getCol('arch_height', 180)) || 180,
+                        liftWidth: parseInt(getCol('lift_width', 800)) || 800,
+                        liftLenInner: parseInt(getCol('lift_len_inner', 1530)) || 1530,
+                        liftLenOuter: parseInt(getCol('lift_len_outer', 1945)) || 1945
+                    }
+                };
+            });
+            if (parsedModels.length > 0) {
+                vehicleModels = parsedModels;
+                return true;
+            }
+            return false;
+        }
+
+        function applyParsedTaCsv(textT) {
+            const rowsT = parseCSVRows(textT);
+            if (rowsT.length <= 1) return false;
+            const headers = rowsT[0].map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+            const parsedTa = rowsT.slice(1).filter(r => r.some(c => c !== '')).map((r, idx) => {
+                const getCol = (name, def = '') => {
+                    const i = headers.indexOf(name);
+                    return i >= 0 && r[i] !== undefined ? r[i] : def;
+                };
+                const mId = getCol('model_id', vehicleModels[0]?.model_id || 'MODEL_FRONT_DOOR_5300');
+                const mObj = vehicleModels.find(m => m.model_id === mId) || vehicleModels[0];
+
+                let tracksObj = { 'left-front': 1, 'left-rear': 2, 'center': 4, 'right-front': 2, 'right-rear': 2 };
+                let hasCustomTracks = false;
+                let itemsArr = [];
+
+                try {
+                    if (getCol('tracks_json')) {
+                        tracksObj = JSON.parse(getCol('tracks_json'));
+                        hasCustomTracks = true;
+                    }
+                } catch (e) {}
+
+                try {
+                    if (getCol('layout_json')) {
+                        const parsedLayout = JSON.parse(getCol('layout_json'));
+                        itemsArr = Array.isArray(parsedLayout) ? parsedLayout : (parsedLayout.items || []);
+                        if (parsedLayout.tracks) {
+                            tracksObj = parsedLayout.tracks;
+                            hasCustomTracks = true;
+                        }
+                    }
+                } catch (e) {}
+
+                const seatsNum = parseInt(getCol('seats', 0)) || itemsArr.filter(i => i.type === 'seat').length;
+                const wcNum = parseInt(getCol('wheelchairs', 0)) || itemsArr.filter(i => i.type === 'wheelchair').length;
+
+                if (itemsArr.length === 0 && (seatsNum > 0 || wcNum > 0)) {
+                    const autoGen = buildAutoLayoutState(
+                        seatsNum,
+                        wcNum,
+                        mObj ? mObj.dims : DEFAULT_DIMS,
+                        Boolean(mObj && mObj.hasFrontLeftRearFacing),
+                        hasCustomTracks ? tracksObj : null
+                    );
+                    itemsArr = autoGen.items;
+                    if (!hasCustomTracks) tracksObj = autoGen.tracks;
+                }
+
+                return {
+                    ta_id: `sheet_ta_${idx}`,
+                    model_id: mId,
+                    ta_cert_no: getCol('ta_cert_no', '未編號'),
+                    drawing_no: getCol('drawing_no', '-'),
+                    title: getCol('title') || `${seatsNum}座 + ${wcNum}輪椅`,
+                    seats: seatsNum,
+                    wheelchairs: wcNum,
+                    seat_brand_model: getCol('seat_brand_model', '標準認證座椅'),
+                    lift_brand_model: getCol('lift_brand_model', '標準輪椅升降台'),
+                    remarks: getCol('remarks', ''),
+                    tracks: tracksObj,
+                    layout_json: getCol('layout_json', ''),
+                    drawing_url: getCol('drawing_url', ''),
+                    items: itemsArr
+                };
+            });
+            if (parsedTa.length > 0) {
+                taRecords = parsedTa;
+                return true;
+            }
+            return false;
+        }
+
+        function handleLocalCsvUpload(event, targetType) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                let ok = false;
+                if (targetType === 'models') {
+                    ok = applyParsedModelsCsv(text);
+                } else {
+                    ok = applyParsedTaCsv(text);
+                }
+                if (ok) {
+                    saveDatabaseToCache();
+                    populateHomeFilters();
+                    filterHomeDatabase();
+                    updateSyncBadge();
+                    closeSheetSettingsModal();
+                    showToast(`已成功匯入本地 CSV（目前共 ${taRecords.length} 份 TA 配置）`);
+                } else {
+                    showToast('CSV 格式不符或無有效資料列，請檢查第一行標題名稱');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
         async function syncGoogleSheetsInBackground(forceNotify = false) {
-            const taUrl = localStorage.getItem(CACHE_KEYS.SHEET_TA_URL) || '';
-            const modelsUrl = localStorage.getItem(CACHE_KEYS.SHEET_MODELS_URL) || '';
+            const taUrl = localStorage.getItem(CACHE_KEYS.SHEET_TA_URL) ?? DEFAULT_SHEET_TA_URL;
+            const modelsUrl = localStorage.getItem(CACHE_KEYS.SHEET_MODELS_URL) ?? DEFAULT_SHEET_MODELS_URL;
             if (!taUrl && !modelsUrl) return;
 
             const badge = document.getElementById('dbSyncStatusBadge');
             if (badge) {
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping inline-block"></span> 背景同步 Google Sheets 中...`;
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping inline-block"></span> 背景同步雲端 CSV 中...`;
             }
 
             try {
                 if (modelsUrl) {
-                    const resM = await fetch(modelsUrl);
-                    const textM = await resM.text();
-                    const rowsM = parseCSVRows(textM);
-                    if (rowsM.length > 1) {
-                        const headers = rowsM[0].map(h => h.toLowerCase());
-                        const parsedModels = rowsM.slice(1).filter(r => r[0]).map(r => {
-                            const getCol = (name, def = '') => {
-                                const idx = headers.indexOf(name);
-                                return idx >= 0 && r[idx] !== undefined ? r[idx] : def;
-                            };
-                            return {
-                                model_id: getCol('model_id'),
-                                name: getCol('name', getCol('model_id')),
-                                hasFrontLeftRearFacing: getCol('has_front_left_rear_facing', 'false').toLowerCase() === 'true',
-                                dims: {
-                                    ...DEFAULT_DIMS,
-                                    cabinLength: parseInt(getCol('cabin_length', 5300)) || 5300,
-                                    cabinWidth: parseInt(getCol('cabin_width', 1845)) || 1845,
-                                    stepY: parseInt(getCol('step_y', 0)) || 0,
-                                    stepLength: parseInt(getCol('step_length', 730)) || 730,
-                                    stepWidth: parseInt(getCol('step_width', 380)) || 380,
-                                    archY: parseInt(getCol('arch_y', 3000)) || 3000,
-                                    archDepth: parseInt(getCol('arch_depth', 720)) || 720,
-                                    archWidth: parseInt(getCol('arch_width', 470)) || 470,
-                                    archHeight: parseInt(getCol('arch_height', 180)) || 180,
-                                    liftWidth: parseInt(getCol('lift_width', 800)) || 800,
-                                    liftLenInner: parseInt(getCol('lift_len_inner', 1530)) || 1530,
-                                    liftLenOuter: parseInt(getCol('lift_len_outer', 1945)) || 1945
-                                }
-                            };
-                        });
-                        if (parsedModels.length > 0) vehicleModels = parsedModels;
-                    }
+                    const textM = await fetchCsvTextWithFallback(modelsUrl);
+                    applyParsedModelsCsv(textM);
                 }
 
                 if (taUrl) {
-                    const resT = await fetch(taUrl);
-                    const textT = await resT.text();
-                    const rowsT = parseCSVRows(textT);
-                    if (rowsT.length > 1) {
-                        const headers = rowsT[0].map(h => h.toLowerCase());
-                        const parsedTa = rowsT.slice(1).filter(r => r.some(c => c !== '')).map((r, idx) => {
-                            const getCol = (name, def = '') => {
-                                const i = headers.indexOf(name);
-                                return i >= 0 && r[i] !== undefined ? r[i] : def;
-                            };
-                            const mId = getCol('model_id', vehicleModels[0]?.model_id || 'MODEL_FRONT_DOOR_5300');
-                            const mObj = vehicleModels.find(m => m.model_id === mId) || vehicleModels[0];
-
-                            let tracksObj = { 'left-front': 1, 'left-rear': 2, 'center': 4, 'right-front': 2, 'right-rear': 2 };
-                            let hasCustomTracks = false;
-                            let itemsArr = [];
-
-                            try {
-                                if (getCol('tracks_json')) {
-                                    tracksObj = JSON.parse(getCol('tracks_json'));
-                                    hasCustomTracks = true;
-                                }
-                            } catch (e) {}
-
-                            try {
-                                if (getCol('layout_json')) {
-                                    const parsedLayout = JSON.parse(getCol('layout_json'));
-                                    itemsArr = Array.isArray(parsedLayout) ? parsedLayout : (parsedLayout.items || []);
-                                    if (parsedLayout.tracks) {
-                                        tracksObj = parsedLayout.tracks;
-                                        hasCustomTracks = true;
-                                    }
-                                }
-                            } catch (e) {}
-
-                            const seatsNum = parseInt(getCol('seats', 0)) || itemsArr.filter(i => i.type === 'seat').length;
-                            const wcNum = parseInt(getCol('wheelchairs', 0)) || itemsArr.filter(i => i.type === 'wheelchair').length;
-
-                            if (itemsArr.length === 0 && (seatsNum > 0 || wcNum > 0)) {
-                                const autoGen = buildAutoLayoutState(
-                                    seatsNum,
-                                    wcNum,
-                                    mObj ? mObj.dims : DEFAULT_DIMS,
-                                    Boolean(mObj && mObj.hasFrontLeftRearFacing)
-                                );
-                                itemsArr = autoGen.items;
-                                if (!hasCustomTracks) tracksObj = autoGen.tracks;
-                            }
-
-                            return {
-                                ta_id: `sheet_ta_${idx}`,
-                                model_id: mId,
-                                ta_cert_no: getCol('ta_cert_no', '未編號'),
-                                drawing_no: getCol('drawing_no', '-'),
-                                title: getCol('title') || `${seatsNum}座 + ${wcNum}輪椅`,
-                                seats: seatsNum,
-                                wheelchairs: wcNum,
-                                seat_brand_model: getCol('seat_brand_model', '標準認證座椅'),
-                                lift_brand_model: getCol('lift_brand_model', '標準輪椅升降台'),
-                                remarks: getCol('remarks', ''),
-                                tracks: tracksObj,
-                                layout_json: getCol('layout_json', ''),
-                                drawing_url: getCol('drawing_url', ''),
-                                items: itemsArr
-                            };
-                        });
-                        if (parsedTa.length > 0) taRecords = parsedTa;
-                    }
+                    const textT = await fetchCsvTextWithFallback(taUrl);
+                    applyParsedTaCsv(textT);
                 }
 
                 saveDatabaseToCache();
                 populateHomeFilters();
                 filterHomeDatabase();
-                if (forceNotify) showToast(`已從 Google Sheets 同步 ${taRecords.length} 份類型評定資料`);
+                const nowStr = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+                updateSyncBadge(`已同步雲端最新資料 (${nowStr})`);
+                if (forceNotify) showToast(`已成功同步 ${taRecords.length} 份類型評定資料`);
             } catch (err) {
-                console.error('Google Sheets 同步失敗:', err);
-                if (forceNotify) showToast('Google Sheets 同步失敗，請確認網址已發佈為 CSV');
-            } finally {
-                updateSyncBadge();
+                console.warn('雲端 CSV 自動同步略過（已使用本地資料庫）:', err.message);
+                updateSyncBadge('雲端同步受限 · 目前顯示本地快取');
+                if (forceNotify) {
+                    showToast(`同步失敗：${err.message || '請確認檔案權限或改用「匯入本地 CSV」'}`);
+                }
             }
         }
 
-        function updateSyncBadge() {
+        function updateSyncBadge(statusOverride = '') {
             const badge = document.getElementById('dbSyncStatusBadge');
             if (!badge) return;
-            const hasSheet = Boolean(localStorage.getItem(CACHE_KEYS.SHEET_TA_URL));
+            const label = statusOverride || 'Google Sheets 已連接 (本地快取秒開)';
             badge.innerHTML = `
                 <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-                ${hasSheet ? 'Google Sheets 已連接 (本地快取秒開)' : '本地快取秒開就緒'} · 共 <strong id="dbTotalCount" class="text-slate-800">${taRecords.length}</strong> 份已獲評定配置
+                ${label} · 共 <strong id="dbTotalCount" class="text-slate-800">${taRecords.length}</strong> 份已獲評定配置
             `;
         }
 
@@ -1204,13 +1344,6 @@
                 return true;
             });
 
-            filtered.slice(0, 6).forEach(r => {
-                if (r.drawing_url) {
-                    const img = new Image();
-                    img.src = resolveDriveImageUrl(r.drawing_url, 1400);
-                }
-            });
-
             const grid = document.getElementById('taCardsGrid');
             grid.innerHTML = '';
 
@@ -1246,9 +1379,7 @@
                         </div>
 
                         <div class="bg-slate-100/80 border-b border-slate-200 p-3 flex items-center justify-center h-36 relative overflow-hidden">
-                            ${rec.drawing_url
-                                ? `<img src="${resolveDriveImageUrl(rec.drawing_url, 600)}" alt="${rec.ta_cert_no}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="max-h-full max-w-full object-contain rounded shadow-xs"><div style="display:none" class="w-full h-full items-center justify-center">${thumbSvg}</div>`
-                                : thumbSvg}
+                            ${thumbSvg}
                             <span class="absolute bottom-2 right-2 text-[10px] font-mono bg-white/90 px-2 py-0.5 rounded border border-slate-200 text-slate-600">
                                 路軌: ${trackSummary}
                             </span>
@@ -1307,7 +1438,7 @@
 
             const displayItems = (rec.items && rec.items.length > 0)
                 ? rec.items
-                : buildAutoLayoutState(rec.seats, rec.wheelchairs, mDims, Boolean(modelObj.hasFrontLeftRearFacing)).items;
+                : buildAutoLayoutState(rec.seats, rec.wheelchairs, mDims, Boolean(modelObj.hasFrontLeftRearFacing), rec.tracks).items;
 
             let rects = '';
             rects += `<rect x="${(450 + mDims.stepY) * scale}" y="${(W + 80 - mDims.stepWidth) * scale}" width="${mDims.stepLength * scale}" height="${mDims.stepWidth * scale}" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/>`;
@@ -1322,7 +1453,10 @@
                     const stroke = it.rearFacing ? '#b45309' : (it.isQuickRelease ? '#2563eb' : '#0f172a');
                     rects += `<rect x="${(450 + it.y) * scale}" y="${iy * scale}" width="${mDims.seatDepth * scale}" height="${mDims.seatWidth * scale}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
                 } else {
-                    rects += `<rect x="${(450 + it.y) * scale}" y="${(W * 0.32) * scale}" width="${mDims.wcLength * scale}" height="${mDims.wcWidth * scale}" rx="2" fill="#dcfce7" stroke="#059669" stroke-width="1"/>`;
+                    const wy = it.zone.includes('left')
+                        ? (W + 80 - mDims.wcWidth - 15)
+                        : (it.zone.includes('right') ? (80 + 15) : (W * 0.32));
+                    rects += `<rect x="${(450 + it.y) * scale}" y="${wy * scale}" width="${mDims.wcLength * scale}" height="${mDims.wcWidth * scale}" rx="2" fill="#dcfce7" stroke="#059669" stroke-width="1"/>`;
                 }
             });
 
@@ -1347,7 +1481,7 @@
                 zoneTracks = { ...rec.tracks };
                 items = JSON.parse(JSON.stringify(rec.items));
             } else {
-                const autoGen = buildAutoLayoutState(rec.seats, rec.wheelchairs, dims, Boolean(modelObj.hasFrontLeftRearFacing));
+                const autoGen = buildAutoLayoutState(rec.seats, rec.wheelchairs, dims, Boolean(modelObj.hasFrontLeftRearFacing), rec.tracks);
                 zoneTracks = autoGen.tracks;
                 items = autoGen.items;
             }
@@ -1442,7 +1576,7 @@
         }
 
         // ==========================================
-        // 1D. TA 正式圖紙高清預覽視窗 & Google Sheets 設定視窗
+        // 1D. TA 正式圖紙快速預覽視窗 & Google Sheets 設定視窗
         // ==========================================
         let taPreviewScale = 1;
         function openTaPreviewModal(taId) {
@@ -1474,27 +1608,13 @@
             };
 
             const loadingEl = document.getElementById('taPreviewLoading');
-            if (rec.drawing_url) {
-                loadingEl.classList.remove('hidden');
-                const img = document.createElement('img');
-                img.src = resolveDriveImageUrl(rec.drawing_url, 1800);
-                img.alt = rec.ta_cert_no;
-                img.className = 'max-w-full max-h-[72vh] object-contain block';
-                img.onload = () => loadingEl.classList.add('hidden');
-                img.onerror = () => {
-                    loadingEl.classList.add('hidden');
-                    stage.innerHTML = `<div class="p-6 text-center space-y-3"><div class="text-xs text-slate-500">無法直接載入外部預覽縮圖，請點擊上方「開啟原始 PDF / 檔案」，或檢視下方系統還原工程圖：</div>${buildMiniFloorPlanSVG(rec, modelObj)}</div>`;
-                };
-                stage.appendChild(img);
-            } else {
-                loadingEl.classList.add('hidden');
-                stage.innerHTML = `
-                    <div class="p-3 space-y-2 text-center">
-                        <div class="text-[11px] font-semibold text-slate-500">系統高清工程平面佈置圖預覽（如需顯示蓋章掃描件，可於 Google Sheets 填入 Google Drive 連結）</div>
-                        ${buildMiniFloorPlanSVG(rec, modelObj).replace('width="', 'style="width:760px;max-width:100%;height:auto;" width="')}
-                    </div>
-                `;
-            }
+            loadingEl.classList.add('hidden');
+            stage.innerHTML = `
+                <div class="p-3 space-y-2 text-center">
+                    <div class="text-[11px] font-semibold text-slate-500">2D 工程平面佈置圖預覽（支持上方「+ 放大 / - 縮小」檢視細節）</div>
+                    ${buildMiniFloorPlanSVG(rec, modelObj).replace('width="', 'style="width:760px;max-width:100%;height:auto;" width="')}
+                </div>
+            `;
 
             document.getElementById('taPreviewModal').classList.remove('hidden');
         }
@@ -1518,8 +1638,10 @@
         }
 
         function openSheetSettingsModal() {
-            document.getElementById('inputSheetTaUrl').value = localStorage.getItem(CACHE_KEYS.SHEET_TA_URL) || '';
-            document.getElementById('inputSheetModelsUrl').value = localStorage.getItem(CACHE_KEYS.SHEET_MODELS_URL) || '';
+            const savedTa = localStorage.getItem(CACHE_KEYS.SHEET_TA_URL);
+            const savedModels = localStorage.getItem(CACHE_KEYS.SHEET_MODELS_URL);
+            document.getElementById('inputSheetTaUrl').value = savedTa !== null ? savedTa : DEFAULT_SHEET_TA_URL;
+            document.getElementById('inputSheetModelsUrl').value = savedModels !== null ? savedModels : DEFAULT_SHEET_MODELS_URL;
             document.getElementById('sheetSettingsModal').classList.remove('hidden');
         }
 
@@ -1962,7 +2084,7 @@
             }
 
             const modelObj = vehicleModels.find(m => m.model_id === activeModelId);
-            const autoGen = buildAutoLayoutState(targetS, targetW, dims, Boolean(modelObj && modelObj.hasFrontLeftRearFacing));
+            const autoGen = buildAutoLayoutState(targetS, targetW, dims, Boolean(modelObj && modelObj.hasFrontLeftRearFacing), zoneTracks);
             zoneTracks = autoGen.tracks;
             items = autoGen.items;
 
