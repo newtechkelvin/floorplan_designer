@@ -1418,12 +1418,26 @@
             rects += `<rect x="${(450 + mDims.archY) * scale}" y="${80 * scale}" width="${mDims.archDepth * scale}" height="${mDims.archWidth * scale}" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>`;
 
             displayItems.forEach(it => {
-                const iy = it.zone.includes('left') ? (W + 80 - mDims.seatWidth - 20)
-                    : (it.zone.includes('right') ? (it.subCol === 'inner' ? 80 + mDims.seatWidth + 30 : 100) : (W * 0.36));
                 if (it.type === 'seat') {
+                    const count = it.seatCount === 2 ? 2 : 1;
+                    const singleW = mDims.seatWidth;
+                    const totalW = singleW * count;
+                    const iy = it.zone.includes('left')
+                        ? (W + 80 - totalW - 20)
+                        : (it.zone.includes('right')
+                            ? (it.subCol === 'inner' ? 80 + singleW + 30 : (80 + 20))
+                            : (W * 0.36));
                     const fill = it.rearFacing ? '#fef3c7' : (it.isQuickRelease ? '#dbeafe' : '#ffffff');
                     const stroke = it.rearFacing ? '#b45309' : (it.isQuickRelease ? '#2563eb' : '#0f172a');
-                    rects += `<rect x="${(450 + it.y) * scale}" y="${iy * scale}" width="${mDims.seatDepth * scale}" height="${mDims.seatWidth * scale}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
+                    const rx = (450 + it.y) * scale;
+                    const ry = iy * scale;
+                    const rw = mDims.seatDepth * scale;
+                    const rh = totalW * scale;
+                    rects += `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
+                    if (count === 2) {
+                        const midY = ry + rh / 2;
+                        rects += `<line x1="${rx}" y1="${midY}" x2="${rx + rw}" y2="${midY}" stroke="${stroke}" stroke-width="0.8" stroke-dasharray="2,1.5"/>`;
+                    }
                 } else {
                     const wy = it.zone.includes('left')
                         ? (W + 80 - mDims.wcWidth - 15)
