@@ -254,6 +254,10 @@
                             <button onclick="addItem('seat', true)" class="py-1.5 px-2 bg-white hover:bg-blue-50 border border-blue-300 rounded-lg text-[11px] font-medium text-blue-700">+ 快拆椅</button>
                             <button onclick="addItem('wheelchair', false)" class="py-1.5 px-2 bg-white hover:bg-emerald-50 border border-emerald-300 rounded-lg text-[11px] font-medium text-emerald-700">+ 輪椅位</button>
                         </div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-200/80">
+                            <button onclick="addItem('seat', false, 2)" class="py-1.5 px-2 bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-300 rounded-lg text-[11px] font-semibold text-indigo-800">+ 雙人固定椅 (2座)</button>
+                            <button onclick="addItem('seat', true, 2)" class="py-1.5 px-2 bg-sky-50/80 hover:bg-sky-100 border border-sky-300 rounded-lg text-[11px] font-semibold text-sky-800">+ 雙人快拆椅 (2座)</button>
+                        </div>
                     </div>
 
                     <div class="bg-amber-50/70 p-2.5 rounded-xl border border-amber-200 space-y-2">
@@ -278,12 +282,18 @@
                     </div>
                 </div>
 
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">標準工程與類型評定方案</h3>
-                        <span class="text-[11px] text-slate-400">點擊直接套用</span>
-                    </div>
-                    <div id="presetsList" class="space-y-2"></div>
+                <div class="border border-slate-200 rounded-xl bg-slate-50/70 overflow-hidden">
+                    <button type="button" onclick="togglePresetsAccordion()" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-slate-100 transition">
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">標準工程與類型評定方案</h3>
+                            <span id="presetsCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">0</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-[11px] font-medium text-blue-600">
+                            <span id="presetsToggleLabel">展開</span>
+                            <svg id="presetsToggleIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                    </button>
+                    <div id="presetsList" class="hidden p-2.5 pt-1 space-y-2 border-t border-slate-200/80 max-h-64 overflow-y-auto bg-white"></div>
                 </div>
 
                 <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
@@ -323,81 +333,31 @@
                     <h4 class="text-xs font-bold text-slate-700 uppercase">車廂客艙與左側上落門規格</h4>
                     <div>
                         <div class="flex justify-between text-xs mb-1">
-                            <span>客艙可用總長度</span>
-                            <span class="font-mono font-bold text-blue-600"><span id="valCabinLength">5300</span> mm</span>
-                        </div>
-                        <input type="range" id="rangeCabinLength" min="4500" max="6500" step="10" value="5300" oninput="updateDim('cabinLength', this.value)" class="w-full">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span>車廂內部淨寬度</span>
-                            <span class="font-mono font-bold text-blue-600"><span id="valCabinWidth">1845</span> mm</span>
-                        </div>
-                        <input type="range" id="rangeCabinWidth" min="1750" max="2200" step="5" value="1845" oninput="updateDim('cabinWidth', this.value)" class="w-full">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span>左側上落門起始距離 (0=前門, >600=中門)</span>
-                            <span class="font-mono font-bold text-indigo-600"><span id="valStepY">0</span> mm</span>
-                        </div>
-                        <input type="range" id="rangeStepY" min="0" max="1400" step="10" value="0" oninput="updateDim('stepY', this.value)" class="w-full">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span>左側上落門長度</span>
-                            <span class="font-mono font-bold text-blue-600"><span id="valStepLength">730</span> mm</span>
-                        </div>
-                        <input type="range" id="rangeStepLength" min="600" max="1100" step="10" value="730" oninput="updateDim('stepLength', this.value)" class="w-full">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span>紅色路軌中心間距</span>
-                            <span class="font-mono font-bold text-red-600"><span id="valTrackPitch">110</span> mm</span>
-                        </div>
-                        <input type="range" id="rangeTrackPitch" min="90" max="150" step="5" value="110" oninput="updateDim('trackPitch', this.value)" class="w-full">
-                    </div>
-                </div>
-
-                <div class="space-y-3 border-b border-slate-200 pb-4">
-                    <h4 class="text-xs font-bold text-slate-700 uppercase">乘客座椅規格 (預設 425mm)</h4>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span>單張座椅寬度</span>
-                            <span class="font-mono font-bold text-blue-600"><span id="valSeatWidth">425</span> mm</span>
-                        </div>
-                        <input type="range" id="rangeSeatWidth" min="380" max="500" step="5" value="425" oninput="updateDim('seatWidth', this.value)" class="w-full">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span>座椅前後深度</span>
-                            <span class="font-mono font-bold text-blue-600"><span id="valSeatDepth">460</span> mm</span>
-                        </div>
-                        <input type="range" id="rangeSeatDepth" min="400" max="550" step="10" value="460" oninput="updateDim('seatDepth', this.value)" class="w-full">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span>標準排距 (Pitch)</span>
-                            <span class="font-mono font-bold text-blue-600"><span id="valSeatPitch">720</span> mm</span>
-                        </div>
-                        <input type="range" id="rangeSeatPitch" min="620" max="850" step="10" value="720" oninput="updateDim('seatPitch', this.value)" class="w-full">
-                    </div>
-                </div>
-
-                <div class="space-y-3 pb-4">
-                    <h4 class="text-xs font-bold text-slate-700 uppercase">輪椅位與後輪拱規格 (預設 720×470×180)</h4>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span>輪椅佔用寬度</span>
+                            <span>輪椅空間佔用寬度</span>
                             <span class="font-mono font-bold text-blue-600"><span id="valWcWidth">700</span> mm</span>
                         </div>
                         <input type="range" id="rangeWcWidth" min="620" max="850" step="10" value="700" oninput="updateDim('wcWidth', this.value)" class="w-full">
                     </div>
                     <div>
                         <div class="flex justify-between text-xs mb-1">
-                            <span>輪椅佔用長度</span>
-                            <span class="font-mono font-bold text-blue-600"><span id="valWcLength">1100</span> mm</span>
+                            <span>輪椅空間佔用長度</span>
+                            <span class="font-mono font-bold text-blue-600"><span id="valWcLength">1200</span> mm</span>
                         </div>
-                        <input type="range" id="rangeWcLength" min="950" max="1350" step="10" value="1100" oninput="updateDim('wcLength', this.value)" class="w-full">
+                        <input type="range" id="rangeWcLength" min="950" max="1400" step="10" value="1200" oninput="updateDim('wcLength', this.value)" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>實際輪椅本體寬度</span>
+                            <span class="font-mono font-bold text-emerald-700"><span id="valWcBodyWidth">550</span> mm</span>
+                        </div>
+                        <input type="range" id="rangeWcBodyWidth" min="480" max="680" step="10" value="550" oninput="updateDim('wcBodyWidth', this.value)" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>實際輪椅本體長度</span>
+                            <span class="font-mono font-bold text-emerald-700"><span id="valWcBodyLength">750</span> mm</span>
+                        </div>
+                        <input type="range" id="rangeWcBodyLength" min="650" max="950" step="10" value="750" oninput="updateDim('wcBodyLength', this.value)" class="w-full">
                     </div>
                     <div>
                         <div class="flex justify-between text-xs mb-1">
@@ -419,6 +379,13 @@
                             <span class="font-mono font-bold text-amber-700"><span id="valArchHeight">180</span> mm</span>
                         </div>
                         <input type="range" id="rangeArchHeight" min="120" max="280" step="10" value="180" oninput="updateDim('archHeight', this.value)" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>最少膝部／腳位淨空間要求</span>
+                            <span class="font-mono font-bold text-emerald-700"><span id="valMinKneeClearance">230</span> mm</span>
+                        </div>
+                        <input type="range" id="rangeMinKneeClearance" min="150" max="320" step="5" value="230" oninput="updateDim('minKneeClearance', this.value)" class="w-full">
                     </div>
                 </div>
 
@@ -451,6 +418,7 @@
                         <option value="right-front">移至：右輪拱前區</option>
                         <option value="right-rear">移至：右輪拱後區</option>
                     </select>
+                    <button id="btnToggleSeatCapacity" onclick="toggleSelectedSeatCapacity()" class="px-2 py-0.5 bg-white border border-indigo-300 hover:bg-indigo-100 rounded text-indigo-800 font-semibold">單/雙人座</button>
                     <button id="btnToggleQuickRelease" onclick="toggleSelectedSeatType()" class="px-2 py-0.5 bg-white border border-orange-300 hover:bg-orange-100 rounded text-orange-800 font-medium">切換固定/快拆</button>
                     <button onclick="deleteSelectedItem()" class="px-2 py-0.5 bg-red-600 hover:bg-red-700 text-white rounded font-medium">刪除</button>
                 </div>
@@ -605,11 +573,15 @@
             stepY: 0,
             stepLength: 730,
             stepWidth: 380,
-            seatWidth: 425,
+            seatWidth: 420,
             seatDepth: 460,
             seatPitch: 720,
+            minKneeClearance: 230,
             wcWidth: 700,
-            wcLength: 1100,
+            wcLength: 1200,
+            wcBodyWidth: 550,
+            wcBodyLength: 750,
+            minLeftAisleWidth: 300,
             archY: 3000,
             archDepth: 720,
             archWidth: 470,
@@ -1108,7 +1080,7 @@
                     }
                 } catch (e) {}
 
-                const seatsNum = parseInt(getCol('seats', 0)) || itemsArr.filter(i => i.type === 'seat').length;
+                const seatsNum = parseInt(getCol('seats', 0)) || itemsArr.filter(i => i.type === 'seat').reduce((sum, s) => sum + (s.seatCount || 1), 0);
                 const wcNum = parseInt(getCol('wheelchairs', 0)) || itemsArr.filter(i => i.type === 'wheelchair').length;
 
                 if (itemsArr.length === 0 && (seatsNum > 0 || wcNum > 0)) {
@@ -1571,6 +1543,7 @@
                 const valEl = document.getElementById('val' + k.charAt(0).toUpperCase() + k.slice(1));
                 if (valEl) valEl.textContent = dims[k];
             });
+            updateSeatWidthPresetButtons();
             const dSel = document.getElementById('designerModelSelect');
             if (dSel) dSel.value = activeModelId;
         }
@@ -1773,12 +1746,18 @@
             const bounds = getZoneBounds(zoneId);
             const count = zoneTracks[zoneId] || 1;
             const pitch = dims.trackPitch;
-            const positions = [];
-            const startX = bounds.trackCenterX - ((count - 1) * pitch) / 2;
+            const totalSpan = (count - 1) * pitch;
+            const startX = bounds.trackCenterX - totalSpan / 2;
+            const xs = [];
             for (let i = 0; i < count; i++) {
-                positions.push(startX + i * pitch);
+                xs.push(startX + i * pitch);
             }
-            return positions;
+            return xs;
+        }
+
+        function getSeatSpanWidth(item) {
+            if (!item || item.type !== 'seat') return dims.wcWidth;
+            return dims.seatWidth * (item.seatCount === 2 ? 2 : 1);
         }
 
         function getItemCenterX(item) {
@@ -1786,6 +1765,17 @@
             const innerLeft = wallThickness;
             const innerRight = wallThickness + dims.cabinWidth;
             const bounds = getZoneBounds(item.zone);
+
+            if (item.type === 'seat' && item.seatCount === 2) {
+                const totalW = getSeatSpanWidth(item);
+                if (item.zone.includes('left')) {
+                    return innerLeft + totalW / 2;
+                }
+                if (item.zone.includes('right')) {
+                    return innerRight - totalW / 2;
+                }
+                return bounds.trackCenterX;
+            }
 
             if (item.zone === 'right-front' && zoneTracks['right-front'] >= 3 && item.type === 'seat') {
                 if (item.subCol === 'inner') {
@@ -1806,26 +1796,77 @@
 
             return bounds.trackCenterX;
         }
+        function addItem(type, isQuickRelease, seatCount = 1) {
+            const targetZone = document.getElementById('selectAddZone').value;
+            const defaultY = targetZone.includes('rear') ? (dims.archY + dims.archDepth + 80) : (dims.stepY + dims.stepLength + 80);
+            const newItem = {
+                id: 'item_' + Date.now(),
+                type,
+                zone: targetZone,
+                subCol: 'default',
+                y: defaultY,
+                isQuickRelease,
+                ...(type === 'seat' ? { seatCount: seatCount === 2 ? 2 : 1 } : {})
+            };
+            items.push(newItem);
+            selectedId = newItem.id;
+            markLayoutModified();
+            currentPresetName = '自訂修改配置 (Custom Layout)';
+            renderAll();
+            const labelStr = type === 'wheelchair'
+                ? '輪椅位'
+                : `${seatCount === 2 ? '雙人' : '單人'}${isQuickRelease ? '快拆椅' : '固定椅'}`;
+            showToast(`已新增${labelStr}至【${ZONES.find(z => z.id === targetZone).shortName}】`);
+        }
 
-        // ==========================================
-        // 3. 介面互動與分區路軌控制
-        // ==========================================
+        function toggleSelectedSeatCapacity() {
+            const item = items.find(i => i.id === selectedId);
+            if (item && item.type === 'seat') {
+                item.seatCount = item.seatCount === 2 ? 1 : 2;
+                item.subCol = 'default';
+                markLayoutModified();
+                currentPresetName = '自訂修改配置 (Custom Layout)';
+                renderAll();
+                showToast(item.seatCount === 2 ? `已切換為雙人座 (${dims.seatWidth * 2}mm 寬 · 計 2 座)` : `已切換為單人座 (${dims.seatWidth}mm 寬 · 計 1 座)`);
+            }
+        }
+
+        function setQuickSeatWidth(widthMm) {
+            const rangeEl = document.getElementById('rangeSeatWidth');
+            if (rangeEl) rangeEl.value = widthMm;
+            updateDim('seatWidth', widthMm);
+            showToast(`已切換座椅單人基準寬度為 ${widthMm}mm (雙人座 ${widthMm * 2}mm)`);
+        }
+
+        function updateSeatWidthPresetButtons() {
+            const btn380 = document.getElementById('btnSeatW380');
+            const btn420 = document.getElementById('btnSeatW420');
+            if (!btn380 || !btn420) return;
+            const activeCls = 'px-2 py-0.5 rounded border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600';
+            const normalCls = 'px-2 py-0.5 rounded border text-[11px] font-bold transition bg-white text-slate-600 border-slate-300 hover:bg-blue-50';
+            btn380.className = dims.seatWidth === 380 ? activeCls : normalCls;
+            btn420.className = dims.seatWidth === 420 ? activeCls : normalCls;
+        }
+
         function switchViewMode(mode) {
             currentViewMode = mode;
             const c2d = document.getElementById('container2D');
             const c3d = document.getElementById('container3D');
             const b2d = document.getElementById('btnView2D');
             const b3d = document.getElementById('btnView3D');
+            const rotBtn = document.getElementById('btnRotate2D');
 
             if (mode === '2d') {
                 c2d.classList.remove('hidden');
                 c3d.classList.add('hidden');
+                if (rotBtn) rotBtn.classList.remove('hidden');
                 b2d.className = 'px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white shadow transition';
                 b3d.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1';
                 renderAll();
             } else {
                 c2d.classList.add('hidden');
                 c3d.classList.remove('hidden');
+                if (rotBtn) rotBtn.classList.add('hidden');
                 b3d.className = 'px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white shadow transition flex items-center gap-1';
                 b2d.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition';
                 init3DIfNeeded();
@@ -2042,10 +2083,22 @@
             renderPresetsList();
         }
 
+        function togglePresetsAccordion() {
+            const listEl = document.getElementById('presetsList');
+            const labelEl = document.getElementById('presetsToggleLabel');
+            const iconEl = document.getElementById('presetsToggleIcon');
+            if (!listEl) return;
+            const isHidden = listEl.classList.toggle('hidden');
+            if (labelEl) labelEl.textContent = isHidden ? '展開' : '收合';
+            if (iconEl) iconEl.classList.toggle('rotate-180', !isHidden);
+        }
+
         function renderPresetsList() {
             const targetS = parseInt(document.getElementById('inputTargetSeats').value || 0);
             const targetW = parseInt(document.getElementById('inputTargetWheelchairs').value || 0);
             const listEl = document.getElementById('presetsList');
+            const countBadge = document.getElementById('presetsCountBadge');
+            if (countBadge) countBadge.textContent = taRecords.length;
             listEl.innerHTML = '';
 
             const sortedRecords = [...taRecords].sort((a, b) => {
@@ -2103,25 +2156,6 @@
             }
         }
 
-        function addItem(type, isQuickRelease) {
-            const targetZone = document.getElementById('selectAddZone').value;
-            const defaultY = targetZone.includes('rear') ? (dims.archY + dims.archDepth + 80) : (dims.stepY + dims.stepLength + 80);
-            const newItem = {
-                id: 'item_' + Date.now(),
-                type,
-                zone: targetZone,
-                subCol: 'default',
-                y: defaultY,
-                isQuickRelease
-            };
-            items.push(newItem);
-            selectedId = newItem.id;
-            markLayoutModified();
-            currentPresetName = '自訂修改配置 (Custom Layout)';
-            renderAll();
-            showToast(`已新增${type === 'wheelchair' ? '輪椅位' : (isQuickRelease ? '快拆椅' : '固定椅')}至【${ZONES.find(z => z.id === targetZone).shortName}】`);
-        }
-
         function moveSelectedToZone(newZone) {
             const item = items.find(i => i.id === selectedId);
             if (!item) return;
@@ -2170,8 +2204,11 @@
                 seatWidth: 'valSeatWidth',
                 seatDepth: 'valSeatDepth',
                 seatPitch: 'valSeatPitch',
+                minKneeClearance: 'valMinKneeClearance',
                 wcWidth: 'valWcWidth',
                 wcLength: 'valWcLength',
+                wcBodyWidth: 'valWcBodyWidth',
+                wcBodyLength: 'valWcBodyLength',
                 archDepth: 'valArchDepth',
                 archWidth: 'valArchWidth',
                 archHeight: 'valArchHeight',
@@ -2184,6 +2221,9 @@
                 document.getElementById('trackPitchDisplay').textContent = `${val} mm`;
                 document.getElementById('headerPitchLabel').textContent = val;
                 renderZoneTrackControls();
+            }
+            if (key === 'seatWidth') {
+                updateSeatWidthPresetButtons();
             }
             markLayoutModified();
             renderAll();
@@ -2199,6 +2239,7 @@
             });
             document.getElementById('trackPitchDisplay').textContent = `${dims.trackPitch} mm`;
             document.getElementById('headerPitchLabel').textContent = dims.trackPitch;
+            updateSeatWidthPresetButtons();
             renderZoneTrackControls();
             renderAll();
             showToast('已重設所有尺寸參數為 CAD 標準值');
@@ -2227,7 +2268,7 @@
 
         function getSeatFrontClearance(seat) {
             const seatCenterX = getItemCenterX(seat);
-            const seatHalfW = dims.seatWidth / 2;
+            const seatHalfW = getSeatSpanWidth(seat) / 2;
             const seatLeft = seatCenterX - seatHalfW;
             const seatRight = seatCenterX + seatHalfW;
 
@@ -2238,7 +2279,7 @@
                 items.forEach(other => {
                     if (other.id === seat.id) return;
                     const otherCenterX = getItemCenterX(other);
-                    const otherHalfW = (other.type === 'wheelchair' ? dims.wcWidth : dims.seatWidth) / 2;
+                    const otherHalfW = (other.type === 'wheelchair' ? dims.wcWidth : getSeatSpanWidth(other)) / 2;
                     const xOverlap = Math.min(seatRight, otherCenterX + otherHalfW) > Math.max(seatLeft, otherCenterX - otherHalfW);
                     if (!xOverlap) return;
 
@@ -2266,7 +2307,7 @@
             items.forEach(other => {
                 if (other.id === seat.id) return;
                 const otherCenterX = getItemCenterX(other);
-                const otherHalfW = (other.type === 'wheelchair' ? dims.wcWidth : dims.seatWidth) / 2;
+                const otherHalfW = (other.type === 'wheelchair' ? dims.wcWidth : getSeatSpanWidth(other)) / 2;
                 const otherLeft = otherCenterX - otherHalfW;
                 const otherRight = otherCenterX + otherHalfW;
 
@@ -2274,7 +2315,8 @@
                 if (!xOverlap) return;
 
                 const otherLen = other.type === 'wheelchair' ? dims.wcLength : dims.seatDepth;
-                const otherBackEdgeY = other.y + otherLen + (other.type === 'seat' && !other.rearFacing ? 35 : 0);
+                // 前方為座椅時，以坐墊同一水平高度 (Y ≈ 405mm) 的椅背表面作為量測終點（扣除椅背底部向後突出的結構厚度）
+                const otherBackEdgeY = other.y + otherLen - (other.type === 'seat' && !other.rearFacing ? 22 : 0);
 
                 if (otherBackEdgeY <= frontEdgeY + 20 && otherBackEdgeY > nearestY) {
                     nearestY = otherBackEdgeY;
@@ -2295,7 +2337,7 @@
         const SCALE = 0.14;
 
         function renderAll() {
-            const seatsCount = items.filter(i => i.type === 'seat').length;
+            const seatsCount = items.filter(i => i.type === 'seat').reduce((sum, s) => sum + (s.seatCount === 2 ? 2 : 1), 0);
             const wcCount = items.filter(i => i.type === 'wheelchair').length;
             document.getElementById('actualSeatsCount').textContent = seatsCount;
             document.getElementById('actualWcCount').textContent = wcCount;
@@ -2322,10 +2364,16 @@
             }
             toolbar.classList.remove('hidden');
             const zName = ZONES.find(z => z.id === item.zone)?.shortName || '';
+            const seatTypePrefix = item.type === 'seat' ? (item.seatCount === 2 ? '雙人' : '單人') : '';
             document.getElementById('selectedItemLabel').textContent =
-                `${item.type === 'wheelchair' ? '輪椅位' : (item.isQuickRelease ? '快拆椅' : '固定椅')} [${zName}]`;
+                `${item.type === 'wheelchair' ? '輪椅位' : `${seatTypePrefix}${item.isQuickRelease ? '快拆椅' : '固定椅'}`} [${zName}]`;
             document.getElementById('selectMoveZone').value = item.zone;
             document.getElementById('btnToggleQuickRelease').classList.toggle('hidden', item.type !== 'seat');
+            const capBtn = document.getElementById('btnToggleSeatCapacity');
+            if (capBtn) {
+                capBtn.classList.toggle('hidden', item.type !== 'seat');
+                capBtn.textContent = item.seatCount === 2 ? '轉為單人座' : '轉為雙人座';
+            }
         }
 
         function checkCollisionsAndRules() {
@@ -2351,19 +2399,53 @@
                         collisionIds.add(curr.id);
                         collisionIds.add(next.id);
                         messages.push({ type: 'error', text: `【${ZONES.find(z => z.id === curr.zone).shortName}】組件重疊 (${Math.abs(Math.round(gap))}mm)，請拖拉調整間距。` });
-                    } else if (curr.type === 'seat' && next.type === 'seat' && gap < 140) {
-                        messages.push({ type: 'warn', text: `【${ZONES.find(z => z.id === curr.zone).shortName}】座椅膝部空間偏窄 (${Math.round(gap)}mm)。` });
                     }
                 }
             });
 
+            // 檢查所有座椅前緣膝部／腳位淨空間（預設最少 230 mm）
+            const minKneeReq = dims.minKneeClearance || 230;
+            items.forEach(item => {
+                if (item.type !== 'seat') return;
+                const info = getSeatFrontClearance(item);
+                if (info.clearance > 0 && info.clearance < minKneeReq) {
+                    const zShort = ZONES.find(z => z.id === item.zone)?.shortName || '';
+                    messages.push({
+                        type: 'error',
+                        text: `【${zShort}】座椅膝部／腳位空間不足 (${info.clearance} mm < 最少 ${minKneeReq} mm 要求)。`
+                    });
+                }
+            });
+
+            // 檢查橫向跨區重疊（例如雙人座伸入中央主通道與輪椅或對側座椅重疊）
+            for (let i = 0; i < items.length; i++) {
+                for (let j = i + 1; j < items.length; j++) {
+                    const a = items[i];
+                    const b = items[j];
+                    const aLen = a.type === 'wheelchair' ? dims.wcLength : dims.seatDepth;
+                    const bLen = b.type === 'wheelchair' ? dims.wcLength : dims.seatDepth;
+                    const yOverlap = Math.min(a.y + aLen, b.y + bLen) > Math.max(a.y, b.y) + 10;
+                    if (!yOverlap) continue;
+
+                    const aCx = getItemCenterX(a);
+                    const bCx = getItemCenterX(b);
+                    const aHalfW = (a.type === 'wheelchair' ? dims.wcWidth : getSeatSpanWidth(a)) / 2;
+                    const bHalfW = (b.type === 'wheelchair' ? dims.wcWidth : getSeatSpanWidth(b)) / 2;
+                    const xOverlap = Math.min(aCx + aHalfW, bCx + bHalfW) - Math.max(aCx - aHalfW, bCx - bHalfW);
+                    if (xOverlap > 15) {
+                        collisionIds.add(a.id);
+                        collisionIds.add(b.id);
+                        messages.push({ type: 'error', text: `【跨區橫向干涉】${a.seatCount === 2 || b.seatCount === 2 ? '雙人座' : '組件'}與鄰區物件橫向重疊 (${Math.round(xOverlap)}mm)。` });
+                    }
+                }
+            }
+
             items.forEach(item => {
                 const itemLen = item.type === 'wheelchair' ? dims.wcLength : dims.seatDepth;
-                const trackCount = zoneTracks[item.zone] || 1;
 
-                if (item.type === 'wheelchair' && trackCount < 2) {
+                if (item.zone === 'left-front' && item.y < dims.stepY + dims.stepLength && item.y + itemLen > dims.stepY) {
                     collisionIds.add(item.id);
-                    messages.push({ type: 'error', text: `【${ZONES.find(z => z.id === item.zone).shortName}】僅設 1 條路軌，輪椅位至少需 2 條以上路軌固定！` });
+                    messages.push({ type: 'error', text: `【左輪拱前區】有組件與左側上落門梯級井 (${dims.stepLength}×${dims.stepWidth}mm) 重疊。` });
                 }
 
                 if (item.zone.includes('left') || item.zone.includes('right')) {
@@ -2387,6 +2469,20 @@
                     messages.push({ type: 'error', text: `【${ZONES.find(z => z.id === item.zone).shortName}】有組件超出車尾邊界 (${Math.round(item.y + itemLen - dims.cabinLength)}mm)。` });
                 }
             });
+
+            // 檢查中間左側通道淨寬（最少 300 mm）
+            const aisleInfo = getLeftCenterAisleMetrics();
+            if (aisleInfo.minClearance < dims.minLeftAisleWidth) {
+                messages.push({
+                    type: 'error',
+                    text: `【中間左側通道不足】目前最小淨寬僅 ${Math.round(aisleInfo.minClearance)} mm（法規/設計要求最少 ${dims.minLeftAisleWidth} mm）。`
+                });
+            } else {
+                messages.push({
+                    type: 'info',
+                    text: `【中間左側通道達標】最小淨寬 ${Math.round(aisleInfo.minClearance)} mm（符合 ≥ ${dims.minLeftAisleWidth} mm 要求）。`
+                });
+            }
 
             const valEl = document.getElementById('validationMessages');
             if (messages.length === 0) {
@@ -2568,29 +2664,43 @@
                 });
 
                 if (item.type === 'seat') {
-                    const w = s(dims.seatWidth);
+                    const count = item.seatCount === 2 ? 2 : 1;
+                    const singleW = s(dims.seatWidth);
+                    const totalW = singleW * count;
                     const h = s(dims.seatDepth);
-                    const x = s(centerX) - w / 2;
+                    const x = s(centerX) - totalW / 2;
                     const y = s(topY);
                     const strokeColor = isError ? '#dc2626' : (item.rearFacing ? '#b45309' : (item.isQuickRelease ? '#2563eb' : (item.onArch ? '#b45309' : '#0f172a')));
                     const fillColor = isError ? '#fee2e2' : (item.rearFacing ? '#fef3c7' : (item.isQuickRelease ? '#eff6ff' : (item.onArch ? '#fffbeb' : '#ffffff')));
 
-                    g.appendChild(createSvgEl('rect', { x, y, width: w, height: h, rx: 6, fill: fillColor, stroke: strokeColor, 'stroke-width': isSelected ? 2.5 : 1.8 }));
+                    g.appendChild(createSvgEl('rect', { x, y, width: totalW, height: h, rx: 6, fill: fillColor, stroke: strokeColor, 'stroke-width': isSelected ? 2.5 : 1.8 }));
                     const backY = item.rearFacing ? (y + s(15)) : (y + h - s(110));
                     const armY = item.rearFacing ? (y + h * 0.45 - s(80)) : (y + s(80));
-                    g.appendChild(createSvgEl('rect', { x: x + 3, y: backY, width: w - 6, height: s(95), rx: 4, fill: fillColor, stroke: strokeColor, 'stroke-width': 1.4 }));
+
+                    for (let c = 0; c < count; c++) {
+                        const subX = x + c * singleW;
+                        if (c > 0) {
+                            g.appendChild(createSvgEl('line', {
+                                x1: subX, y1: y + 2, x2: subX, y2: y + h - 2,
+                                stroke: strokeColor, 'stroke-width': 1.1, 'stroke-dasharray': '3,2'
+                            }));
+                        }
+                        g.appendChild(createSvgEl('rect', { x: subX + 3, y: backY, width: singleW - 6, height: s(95), rx: 4, fill: fillColor, stroke: strokeColor, 'stroke-width': 1.4 }));
+                    }
+
                     g.appendChild(createSvgEl('rect', { x: x - 3, y: armY, width: 3, height: h * 0.55, rx: 1.5, fill: strokeColor }));
-                    g.appendChild(createSvgEl('rect', { x: x + w, y: armY, width: 3, height: h * 0.55, rx: 1.5, fill: strokeColor }));
+                    g.appendChild(createSvgEl('rect', { x: x + totalW, y: armY, width: 3, height: h * 0.55, rx: 1.5, fill: strokeColor }));
 
                     if (showDimensions) {
-                        const txtX = x + w / 2;
+                        const txtX = x + totalW / 2;
                         const txtY = item.rearFacing ? (y + h * 0.58) : (y + h * 0.48);
                         const txt = createSvgEl('text', {
                             x: txtX, y: txtY,
                             'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 9.5, 'font-weight': 'bold', fill: strokeColor,
                             ...(is2DHorizontal ? { transform: `rotate(90, ${txtX}, ${txtY})` } : {})
                         });
-                        txt.textContent = item.rearFacing ? `${dims.seatWidth}(倒後)` : (item.onArch ? `${dims.seatWidth}(輪拱)` : `${dims.seatWidth}`);
+                        const widthLabel = count === 2 ? `${dims.seatWidth}×2` : `${dims.seatWidth}`;
+                        txt.textContent = item.rearFacing ? `${widthLabel}(倒後)` : (item.onArch ? `${widthLabel}(輪拱)` : widthLabel);
                         g.appendChild(txt);
                     }
 
@@ -2602,35 +2712,52 @@
                     const strokeColor = isError ? '#dc2626' : '#0f172a';
                     const fillColor = isError ? 'rgba(254, 226, 226, 0.75)' : 'rgba(240, 253, 244, 0.75)';
 
+                    // 輪椅法定空間框 (預設 700 × 1200 mm)
                     g.appendChild(createSvgEl('rect', { x, y, width: w, height: h, rx: 8, fill: fillColor, stroke: strokeColor, 'stroke-width': 1.2, 'stroke-dasharray': '5,3' }));
 
-                    const bodyInnerW = w * 0.68;
+                    // 實際輪椅本體 (預設 550 × 750 mm，置中於 700 × 1200 空間內)
+                    const bodyInnerW = s(Math.min(dims.wcBodyWidth || 550, dims.wcWidth - 20));
+                    const bodyInnerH = s(Math.min(dims.wcBodyLength || 750, dims.wcLength - 40));
                     const bodyInnerX = x + (w - bodyInnerW) / 2;
-                    g.appendChild(createSvgEl('rect', { x: bodyInnerX, y: y + h * 0.16, width: bodyInnerW, height: h * 0.72, rx: 10, fill: '#ffffff', stroke: strokeColor, 'stroke-width': 1.8 }));
+                    const bodyInnerY = y + (h - bodyInnerH) / 2;
+                    g.appendChild(createSvgEl('rect', { x: bodyInnerX, y: bodyInnerY, width: bodyInnerW, height: bodyInnerH, rx: 10, fill: '#ffffff', stroke: strokeColor, 'stroke-width': 1.8 }));
 
                     const wheelW = 6;
-                    const wheelH = h * 0.46;
-                    const wheelY = y + h * 0.36;
+                    const wheelH = bodyInnerH * 0.62;
+                    const wheelY = bodyInnerY + bodyInnerH * 0.24;
                     g.appendChild(createSvgEl('rect', { x: bodyInnerX - wheelW - 2, y: wheelY, width: wheelW, height: wheelH, rx: 2, fill: '#334155', stroke: strokeColor, 'stroke-width': 1 }));
                     g.appendChild(createSvgEl('rect', { x: bodyInnerX + bodyInnerW + 2, y: wheelY, width: wheelW, height: wheelH, rx: 2, fill: '#334155', stroke: strokeColor, 'stroke-width': 1 }));
 
                     const cx = x + w / 2;
-                    const cy = y + h * 0.52;
+                    const cy = bodyInnerY + bodyInnerH * 0.5;
                     const lbl = createSvgEl('text', {
                         x: cx, y: cy,
-                        'text-anchor': 'middle', 'font-size': 10, 'font-weight': 'bold', fill: strokeColor,
+                        'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 'bold', fill: strokeColor,
                         transform: `rotate(90, ${cx}, ${cy})`
                     });
 
-                    const line1 = createSvgEl('tspan', { x: cx, dy: '-0.25em' });
-                    line1.textContent = 'Wheel';
+                    const line1 = createSvgEl('tspan', { x: cx, dy: '-0.35em' });
+                    line1.textContent = 'Wheelchair';
                     lbl.appendChild(line1);
 
-                    const line2 = createSvgEl('tspan', { x: cx, dy: '1.15em' });
-                    line2.textContent = 'Chair';
+                    const line2 = createSvgEl('tspan', { x: cx, dy: '1.2em', 'font-size': '7.5', fill: '#059669' });
+                    line2.textContent = `${dims.wcBodyWidth || 550}×${dims.wcBodyLength || 750}`;
                     lbl.appendChild(line2);
 
                     g.appendChild(lbl);
+
+                    if (showDimensions) {
+                        const spaceTxtX = x + w / 2;
+                        const spaceTxtY = y + 11;
+                        const spaceTxt = createSvgEl('text', {
+                            x: spaceTxtX, y: spaceTxtY,
+                            'text-anchor': 'middle', 'dominant-baseline': 'middle',
+                            'font-size': 7.5, 'font-weight': 'bold', fill: '#047857',
+                            ...(is2DHorizontal ? { transform: `rotate(90, ${spaceTxtX}, ${spaceTxtY})` } : {})
+                        });
+                        spaceTxt.textContent = `空間 ${dims.wcWidth}×${dims.wcLength}`;
+                        g.appendChild(spaceTxt);
+                    }
                 }
 
                 attachDragEvents(g, item);
@@ -2706,33 +2833,94 @@
             widTxt.textContent = `車廂淨寬 ${dims.cabinWidth} mm`;
             dimG.appendChild(widTxt);
 
+            // 中間左側通道淨寬標註（最少 300 mm）
+            const aisleInfo = getLeftCenterAisleMetrics();
+            if (aisleInfo && aisleInfo.rightEdgeX > aisleInfo.leftEdgeX) {
+                const aisleColor = aisleInfo.minClearance < dims.minLeftAisleWidth ? '#dc2626' : '#0284c7';
+                const ay = s(820 + aisleInfo.sampleY);
+                const ax1 = s(aisleInfo.leftEdgeX);
+                const ax2 = s(aisleInfo.rightEdgeX);
+                dimG.appendChild(createSvgEl('line', { x1: ax1, y1: ay, x2: ax2, y2: ay, stroke: aisleColor, 'stroke-width': 1.3, 'stroke-dasharray': '3,2' }));
+                dimG.appendChild(createSvgEl('line', { x1: ax1, y1: ay - 5, x2: ax1, y2: ay + 5, stroke: aisleColor, 'stroke-width': 1.3 }));
+                dimG.appendChild(createSvgEl('line', { x1: ax2, y1: ay - 5, x2: ax2, y2: ay + 5, stroke: aisleColor, 'stroke-width': 1.3 }));
+                const aMidX = (ax1 + ax2) / 2;
+                const aTxtY = ay - 8;
+                const aTxt = createSvgEl('text', {
+                    x: aMidX, y: aTxtY,
+                    'text-anchor': 'middle', 'dominant-baseline': 'middle',
+                    'font-size': 8.5, 'font-weight': 'bold', fill: aisleColor,
+                    ...(is2DHorizontal ? { transform: `rotate(90, ${aMidX}, ${aTxtY})` } : {})
+                });
+                aTxt.textContent = `左中通道 ${Math.round(aisleInfo.minClearance)}`;
+                dimG.appendChild(aTxt);
+            }
+
             items.forEach(item => {
                 if (item.type !== 'seat') return;
                 const info = getSeatFrontClearance(item);
-                const cx = s(getItemCenterX(item));
-                const y1 = s(820 + Math.min(info.frontEdgeY, info.nearestY));
-                const y2 = s(820 + Math.max(info.frontEdgeY, info.nearestY));
+                if (info.clearance <= 10) return;
 
-                if (info.clearance > 15) {
-                    const color = info.clearance < 200 ? '#dc2626' : '#059669';
-                    dimG.appendChild(createSvgEl('line', { x1: cx, y1: y1 + 2, x2: cx, y2: y2 - 2, stroke: color, 'stroke-width': 1.1 }));
-                    dimG.appendChild(createSvgEl('line', { x1: cx - 4, y1: y1 + 2, x2: cx + 4, y2: y1 + 2, stroke: color, 'stroke-width': 1.1 }));
-                    dimG.appendChild(createSvgEl('line', { x1: cx - 4, y1: y2 - 2, x2: cx + 4, y2: y2 - 2, stroke: color, 'stroke-width': 1.1 }));
-                    const gTxtX = is2DHorizontal ? cx - 9 : cx + 6;
-                    const gTxtY = (y1 + y2) / 2;
-                    const gTxt = createSvgEl('text', {
-                        x: gTxtX, y: gTxtY,
-                        'text-anchor': is2DHorizontal ? 'middle' : 'start',
-                        'dominant-baseline': 'middle',
-                        'font-size': 8.5, 'font-weight': 'bold', fill: color,
-                        ...(is2DHorizontal ? { transform: `rotate(90, ${gTxtX}, ${gTxtY})` } : {})
-                    });
-                    gTxt.textContent = `${info.clearance}`;
-                    dimG.appendChild(gTxt);
-                }
+                const cx = s(getItemCenterX(item));
+                const y1 = s(820 + info.frontEdgeY);
+                const y2 = s(820 + info.nearestY);
+                const isTight = info.clearance < (dims.minKneeClearance || 230);
+                const color = isTight ? '#dc2626' : '#059669';
+
+                dimG.appendChild(createSvgEl('line', { x1: cx, y1, x2: cx, y2, stroke: color, 'stroke-width': 1 }));
+                dimG.appendChild(createSvgEl('line', { x1: cx - 3, y1, x2: cx + 3, y2: y1, stroke: color, 'stroke-width': 1 }));
+                dimG.appendChild(createSvgEl('line', { x1: cx - 3, y1: y2, x2: cx + 3, y2: y2, stroke: color, 'stroke-width': 1 }));
+
+                const midY = (y1 + y2) / 2;
+                const txt = createSvgEl('text', {
+                    x: cx, y: midY,
+                    'text-anchor': 'middle', 'dominant-baseline': 'middle',
+                    'font-size': 7.5, 'font-weight': 'bold', fill: color,
+                    ...(is2DHorizontal ? { transform: `rotate(90, ${cx}, ${midY})` } : {})
+                });
+                txt.textContent = `${info.clearance}`;
+                dimG.appendChild(txt);
             });
 
             root.appendChild(dimG);
+        }
+
+        function getLeftCenterAisleMetrics() {
+            const wallThickness = 60;
+            const innerLeft = wallThickness;
+            const centerBounds = getZoneBounds('center');
+
+            // 預設以中央區（輪椅空間 700mm 寬）左緣為通道右邊界
+            let centerLeftEdge = centerBounds.trackCenterX - dims.wcWidth / 2;
+            items.forEach(it => {
+                if (it.zone === 'center' || (it.zone === 'right-front' && it.subCol === 'inner')) {
+                    const halfW = (it.type === 'wheelchair' ? dims.wcWidth : getSeatSpanWidth(it)) / 2;
+                    const edge = getItemCenterX(it) - halfW;
+                    if (edge < centerLeftEdge) centerLeftEdge = edge;
+                }
+            });
+
+            // 左側邊界取決於左輪拱內緣與左側座椅內緣的最大值
+            let leftObstructionEdge = innerLeft + dims.archWidth;
+            let sampleY = dims.archY + dims.archDepth / 2;
+
+            items.forEach(it => {
+                if (it.zone === 'left-front' || it.zone === 'left-rear') {
+                    const halfW = (it.type === 'wheelchair' ? dims.wcWidth : getSeatSpanWidth(it)) / 2;
+                    const edge = getItemCenterX(it) + halfW;
+                    if (edge > leftObstructionEdge) {
+                        leftObstructionEdge = edge;
+                        const len = it.type === 'wheelchair' ? dims.wcLength : dims.seatDepth;
+                        sampleY = it.y + len / 2;
+                    }
+                }
+            });
+
+            return {
+                leftEdgeX: leftObstructionEdge,
+                rightEdgeX: centerLeftEdge,
+                minClearance: centerLeftEdge - leftObstructionEdge,
+                sampleY
+            };
         }
 
         // ==========================================
@@ -3067,7 +3255,7 @@
 
                 if (item.type === 'seat') {
                     const seatColor = item.isQuickRelease ? 0x2563eb : ((item.onArch || item.rearFacing) ? 0x92400e : 0x1e293b);
-                    const seatMesh = create3DSeatMesh(dims.seatWidth, dims.seatDepth, seatColor, item.isQuickRelease);
+                    const seatMesh = create3DSeatMesh(dims.seatWidth, dims.seatDepth, seatColor, item.isQuickRelease, item.seatCount === 2 ? 2 : 1);
                     const baseH = item.onArch ? dims.archHeight : 0;
                     seatMesh.position.set(cx, baseH, cz);
                     if (item.rearFacing) {
@@ -3079,7 +3267,7 @@
                         const info = getSeatFrontClearance(item);
                         if (info.clearance > 15) {
                             const dimY = baseH + 405;
-                            const zSeatFront = to3DZ(820 + info.frontEdgeY + (info.isRearFacing ? -12 : 12));
+                            const zSeatFront = to3DZ(820 + info.frontEdgeY + (info.isRearFacing ? -22 : 22));
                             const zTarget = to3DZ(820 + info.nearestY);
                             const dimMesh = create3DClearanceDimension(cx, dimY, zSeatFront, zTarget, info.clearance);
                             busGroup3D.add(dimMesh);
@@ -3095,7 +3283,7 @@
 
         function create3DClearanceDimension(x, y, zStart, zEnd, clearanceMm) {
             const g = new THREE.Group();
-            const isTight = clearanceMm < 200;
+            const isTight = clearanceMm < (dims.minKneeClearance || 230);
             const lineColor = isTight ? 0xf87171 : 0x34d399;
             const badgeBg = isTight ? '#dc2626' : '#059669';
 
@@ -3145,18 +3333,19 @@
             ctx.fillText(`${clearanceMm} mm`, 110, 35);
 
             const tex = new THREE.CanvasTexture(canvas);
-            const spriteMat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+            const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
             const sprite = new THREE.Sprite(spriteMat);
-            sprite.position.set(x, y + 48, (zStart + zEnd) / 2);
-            sprite.scale.set(220, 68, 1);
-            sprite.renderOrder = 999;
+            sprite.scale.set(260, 80, 1);
+            sprite.position.set(x, y + 52, (zStart + zEnd) / 2);
             g.add(sprite);
 
             return g;
         }
 
-        function create3DSeatMesh(w, d, colorHex, isQuickRelease) {
+        function create3DSeatMesh(singleW, d, colorHex, isQuickRelease, seatCount = 1) {
             const g = new THREE.Group();
+            const count = seatCount === 2 ? 2 : 1;
+            const totalW = singleW * count;
 
             const leatherMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, metalness: 0.08 });
             const insertColor = isQuickRelease ? 0x1d4ed8 : (colorHex === 0x92400e ? 0x78350f : 0x334155);
@@ -3194,98 +3383,106 @@
                 return geo;
             };
 
-            const basePlate = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, 18, d * 0.68), frameMat);
+            const basePlate = new THREE.Mesh(new THREE.BoxGeometry(totalW * 0.72, 18, d * 0.68), frameMat);
             basePlate.position.set(0, 9, 0);
             basePlate.castShadow = true;
             g.add(basePlate);
 
             if (isQuickRelease) {
-                const qrBlock = new THREE.Mesh(new THREE.BoxGeometry(w * 0.68, 42, d * 0.72), chromeMat);
+                const qrBlock = new THREE.Mesh(new THREE.BoxGeometry(totalW * 0.76, 42, d * 0.72), chromeMat);
                 qrBlock.position.set(0, 30, 0);
                 qrBlock.castShadow = true;
                 g.add(qrBlock);
 
-                const qrLever = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, 16, 35), leverYellowMat);
+                const qrLever = new THREE.Mesh(new THREE.BoxGeometry(totalW * 0.45, 16, 35), leverYellowMat);
                 qrLever.position.set(0, 32, d * 0.38);
                 g.add(qrLever);
             }
 
-            const legOffset = w * 0.21;
+            const legOffset = totalW * 0.32;
             [-legOffset, legOffset].forEach(lx => {
                 const leg = new THREE.Mesh(new THREE.BoxGeometry(36, 340, 44), frameMat);
                 leg.position.set(lx, 185, 20);
                 leg.castShadow = true;
                 g.add(leg);
             });
-            const crossBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.56, 32, 36), frameMat);
+            const crossBar = new THREE.Mesh(new THREE.BoxGeometry(totalW * 0.76, 32, 36), frameMat);
             crossBar.position.set(0, 345, 20);
             g.add(crossBar);
 
-            const seatPan = new THREE.Mesh(createRoundedBox(w * 0.94, 76, d * 0.84, 18), leatherMat);
-            seatPan.position.set(0, 395, -d * 0.04);
-            seatPan.rotation.x = -0.05;
-            seatPan.castShadow = true;
-            seatPan.receiveShadow = true;
-            g.add(seatPan);
+            for (let c = 0; c < count; c++) {
+                const offsetX = (c - (count - 1) / 2) * singleW;
+                const unitG = new THREE.Group();
+                unitG.position.set(offsetX, 0, 0);
 
-            const seatCenter = new THREE.Mesh(createRoundedBox(w * 0.54, 22, d * 0.74, 8), fabricMat);
-            seatCenter.position.set(0, 428, -d * 0.04);
-            seatCenter.rotation.x = -0.05;
-            g.add(seatCenter);
+                const seatPan = new THREE.Mesh(createRoundedBox(singleW * 0.94, 76, d * 0.84, 18), leatherMat);
+                seatPan.position.set(0, 395, -d * 0.04);
+                seatPan.rotation.x = -0.05;
+                seatPan.castShadow = true;
+                seatPan.receiveShadow = true;
+                unitG.add(seatPan);
 
-            const backGroup = new THREE.Group();
-            backGroup.position.set(0, 420, d * 0.34);
-            backGroup.rotation.x = 0.15;
+                const seatCenter = new THREE.Mesh(createRoundedBox(singleW * 0.54, 22, d * 0.74, 8), fabricMat);
+                seatCenter.position.set(0, 428, -d * 0.04);
+                seatCenter.rotation.x = -0.05;
+                unitG.add(seatCenter);
 
-            const backMain = new THREE.Mesh(createRoundedBox(w * 0.90, 560, 74, 20), leatherMat);
-            backMain.position.set(0, 275, 0);
-            backMain.castShadow = true;
-            backMain.receiveShadow = true;
-            backGroup.add(backMain);
+                const backGroup = new THREE.Group();
+                backGroup.position.set(0, 420, d * 0.34);
+                backGroup.rotation.x = 0.15;
 
-            const backCenter = new THREE.Mesh(createRoundedBox(w * 0.48, 480, 18, 8), fabricMat);
-            backCenter.position.set(0, 275, -34);
-            backGroup.add(backCenter);
+                const backMain = new THREE.Mesh(createRoundedBox(singleW * 0.90, 560, 74, 20), leatherMat);
+                backMain.position.set(0, 275, 0);
+                backMain.castShadow = true;
+                backMain.receiveShadow = true;
+                backGroup.add(backMain);
 
-            [-w * 0.36, w * 0.36].forEach(bx => {
-                const bolster = new THREE.Mesh(createRoundedBox(w * 0.18, 440, 88, 16), leatherMat);
-                bolster.position.set(bx, 265, -10);
-                bolster.castShadow = true;
-                backGroup.add(bolster);
-            });
+                const backCenter = new THREE.Mesh(createRoundedBox(singleW * 0.48, 480, 18, 8), fabricMat);
+                backCenter.position.set(0, 275, -34);
+                backGroup.add(backCenter);
 
-            [-w * 0.16, w * 0.16].forEach(px => {
-                const post = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 95, 12), chromeMat);
-                post.position.set(px, 575, 0);
-                backGroup.add(post);
-            });
+                [-singleW * 0.36, singleW * 0.36].forEach(bx => {
+                    const bolster = new THREE.Mesh(createRoundedBox(singleW * 0.18, 440, 88, 16), leatherMat);
+                    bolster.position.set(bx, 265, -10);
+                    bolster.castShadow = true;
+                    backGroup.add(bolster);
+                });
 
-            const headrest = new THREE.Mesh(createRoundedBox(w * 0.64, 145, 76, 22), leatherMat);
-            headrest.position.set(0, 645, -6);
-            headrest.castShadow = true;
-            backGroup.add(headrest);
+                [-singleW * 0.16, singleW * 0.16].forEach(px => {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 95, 12), chromeMat);
+                    post.position.set(px, 575, 0);
+                    backGroup.add(post);
+                });
 
-            const beltGuide = new THREE.Mesh(new THREE.BoxGeometry(36, 28, 32), frameMat);
-            beltGuide.position.set(w * 0.34, 525, -24);
-            backGroup.add(beltGuide);
+                const headrest = new THREE.Mesh(createRoundedBox(singleW * 0.64, 145, 76, 22), leatherMat);
+                headrest.position.set(0, 645, -6);
+                headrest.castShadow = true;
+                backGroup.add(headrest);
 
-            const beltStrap = new THREE.Mesh(new THREE.BoxGeometry(42, 540, 6), beltMat);
-            beltStrap.position.set(0, 275, -42);
-            beltStrap.rotation.z = 0.56;
-            backGroup.add(beltStrap);
+                const beltGuide = new THREE.Mesh(new THREE.BoxGeometry(36, 28, 32), frameMat);
+                beltGuide.position.set(singleW * 0.34, 525, -24);
+                backGroup.add(beltGuide);
 
-            g.add(backGroup);
+                const beltStrap = new THREE.Mesh(new THREE.BoxGeometry(42, 540, 6), beltMat);
+                beltStrap.position.set(0, 275, -42);
+                beltStrap.rotation.z = 0.56;
+                backGroup.add(beltStrap);
 
-            const buckleStalk = new THREE.Mesh(new THREE.BoxGeometry(14, 65, 22), beltMat);
-            buckleStalk.position.set(-w * 0.46, 435, d * 0.16);
-            g.add(buckleStalk);
+                unitG.add(backGroup);
 
-            const buckleHead = new THREE.Mesh(new THREE.BoxGeometry(22, 34, 28), buckleRedMat);
-            buckleHead.position.set(-w * 0.46, 475, d * 0.16);
-            g.add(buckleHead);
+                const buckleStalk = new THREE.Mesh(new THREE.BoxGeometry(14, 65, 22), beltMat);
+                buckleStalk.position.set(-singleW * 0.44, 435, d * 0.16);
+                unitG.add(buckleStalk);
+
+                const buckleHead = new THREE.Mesh(new THREE.BoxGeometry(22, 34, 28), buckleRedMat);
+                buckleHead.position.set(-singleW * 0.44, 475, d * 0.16);
+                unitG.add(buckleHead);
+
+                g.add(unitG);
+            }
 
             [-1, 1].forEach(side => {
-                const armX = side * (w * 0.49);
+                const armX = side * (totalW * 0.495);
                 const pivot = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 26, 14), frameMat);
                 pivot.rotation.z = Math.PI / 2;
                 pivot.position.set(armX, 555, d * 0.24);
@@ -3300,47 +3497,51 @@
             return g;
         }
 
-        function create3DWheelchairMesh(w, l) {
+        function create3DWheelchairMesh(spaceW, spaceL) {
             const g = new THREE.Group();
 
+            // 輪椅法定空間框 (預設 700 × 1200 mm)
             const zoneBox = new THREE.Mesh(
-                new THREE.BoxGeometry(w, 12, l),
+                new THREE.BoxGeometry(spaceW, 12, spaceL),
                 new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.25 })
             );
             zoneBox.position.set(0, 6, 0);
             g.add(zoneBox);
 
-            const wcW = w * 0.65;
+            // 實際輪椅本體尺寸 (預設 550 × 750 mm)
+            const actualW = Math.min(dims.wcBodyWidth || 550, spaceW - 20);
+            const actualL = Math.min(dims.wcBodyLength || 750, spaceL - 40);
+            const wcW = actualW * 0.78;
             const seatMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
             const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.2 });
 
-            const wcSeat = new THREE.Mesh(new THREE.BoxGeometry(wcW, 50, l * 0.42), seatMat);
+            const wcSeat = new THREE.Mesh(new THREE.BoxGeometry(wcW, 50, actualL * 0.52), seatMat);
             wcSeat.position.set(0, 480, 0);
             wcSeat.castShadow = true;
             g.add(wcSeat);
 
             const wcBack = new THREE.Mesh(new THREE.BoxGeometry(wcW, 460, 45), seatMat);
-            wcBack.position.set(0, 710, l * 0.2);
+            wcBack.position.set(0, 710, actualL * 0.24);
             wcBack.castShadow = true;
             g.add(wcBack);
 
-            const wheelGeo = new THREE.TorusGeometry(280, 24, 12, 24);
+            const wheelGeo = new THREE.TorusGeometry(Math.min(280, actualL * 0.36), 24, 12, 24);
             const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
 
             const leftWheel = new THREE.Mesh(wheelGeo, wheelMat);
             leftWheel.rotation.y = Math.PI / 2;
-            leftWheel.position.set(-wcW / 2 - 35, 300, l * 0.08);
+            leftWheel.position.set(-wcW / 2 - 35, 300, actualL * 0.08);
             leftWheel.castShadow = true;
             g.add(leftWheel);
 
             const rightWheel = new THREE.Mesh(wheelGeo, wheelMat);
             rightWheel.rotation.y = Math.PI / 2;
-            rightWheel.position.set(wcW / 2 + 35, 300, l * 0.08);
+            rightWheel.position.set(wcW / 2 + 35, 300, actualL * 0.08);
             rightWheel.castShadow = true;
             g.add(rightWheel);
 
-            const footPlate = new THREE.Mesh(new THREE.BoxGeometry(wcW * 0.8, 18, 160), metalMat);
-            footPlate.position.set(0, 140, -l * 0.28);
+            const footPlate = new THREE.Mesh(new THREE.BoxGeometry(wcW * 0.8, 18, 150), metalMat);
+            footPlate.position.set(0, 140, -actualL * 0.36);
             g.add(footPlate);
 
             return g;
