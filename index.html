@@ -872,10 +872,78 @@
                     archWidth: 470,
                     archHeight: 180
                 }
+            },
+            {
+                model_id: 'MODEL_SPRINTER_LONG_5300',
+                name: 'Sprinter 415/515 CDI 長陣高頂版 (4800×1780mm · 前左梯級)',
+                hasFrontLeftRearFacing: false,
+                dims: {
+                    ...DEFAULT_DIMS,
+                    cabinLength: 4800,
+                    cabinWidth: 1780,
+                    stepY: 0,
+                    stepLength: 730,
+                    stepWidth: 380,
+                    seatWidth: 420,
+                    seatDepth: 460,
+                    archY: 2800,
+                    archDepth: 810,
+                    archWidth: 440,
+                    archHeight: 190,
+                    liftWidth: 800,
+                    liftLenInner: 1530,
+                    liftLenOuter: 1945,
+                    hasLift: true,
+                    trackPitch: 110
+                }
             }
         ];
 
         const BUILTIN_TA_RECORDS = [
+            {
+                id: 'TA_REC_SPRINTER_10S3W',
+                model_id: 'MODEL_SPRINTER_LONG_5300',
+                ta_cert_no: 'HK-VTA-2026-042',
+                drawing_no: 'VTA-SPR-10S3W-ALT6S5W',
+                title: '10座 + 3輪椅 (Sprinter 長陣 · Alt 6座+5輪椅)',
+                seats: 10,
+                wheelchairs: 3,
+                seat_brand_model: 'Ustun / Schnierle M1 420mm 固定及快拆座椅',
+                lift_brand_model: 'BraunAbility Century (800×1530/1945mm)',
+                remarks: '依據附圖配置：Main 10座+3輪椅（左前4固定座、右前4固定座、右後2快拆座 + 中央3輪椅）；Alt 拆走右後2快拆及右前2座可轉為 6座+5輪椅',
+                tracks: { 'left-front': 1, 'left-rear': 0, 'center': 4, 'right-front': 2, 'right-rear': 2 },
+                items: [
+                    { id: 'sp_lf1', type: 'seat', zone: 'left-front', subCol: 'default', y: 780, isQuickRelease: false, width: 420 },
+                    { id: 'sp_lf2', type: 'seat', zone: 'left-front', subCol: 'default', y: 1290, isQuickRelease: false, width: 420 },
+                    { id: 'sp_lf3', type: 'seat', zone: 'left-front', subCol: 'default', y: 1800, isQuickRelease: false, width: 420 },
+                    { id: 'sp_lf4', type: 'seat', zone: 'left-front', subCol: 'default', y: 2310, isQuickRelease: false, width: 420 },
+                    { id: 'sp_rf1', type: 'seat', zone: 'right-front', subCol: 'default', y: 240, isQuickRelease: false, width: 420 },
+                    { id: 'sp_rf2', type: 'seat', zone: 'right-front', subCol: 'default', y: 860, isQuickRelease: false, width: 420 },
+                    { id: 'sp_rf3', type: 'seat', zone: 'right-front', subCol: 'default', y: 1480, isQuickRelease: false, width: 420 },
+                    { id: 'sp_rf4', type: 'seat', zone: 'right-front', subCol: 'default', y: 2100, isQuickRelease: false, width: 420 },
+                    { id: 'sp_rr1', type: 'seat', zone: 'right-rear', subCol: 'default', y: 3680, isQuickRelease: true, width: 420 },
+                    { id: 'sp_rr2', type: 'seat', zone: 'right-rear', subCol: 'default', y: 4240, isQuickRelease: true, width: 420 },
+                    { id: 'sp_w1', type: 'wheelchair', zone: 'center', subCol: 'default', y: 760 },
+                    { id: 'sp_w2', type: 'wheelchair', zone: 'center', subCol: 'default', y: 2040 },
+                    { id: 'sp_w3', type: 'wheelchair', zone: 'center', subCol: 'default', y: 3320 }
+                ],
+                alt_items: [
+                    { id: 'sp_lf1', type: 'seat', zone: 'left-front', subCol: 'default', y: 780, isQuickRelease: false, width: 420 },
+                    { id: 'sp_lf2', type: 'seat', zone: 'left-front', subCol: 'default', y: 1290, isQuickRelease: false, width: 420 },
+                    { id: 'sp_lf3', type: 'seat', zone: 'left-front', subCol: 'default', y: 1800, isQuickRelease: false, width: 420 },
+                    { id: 'sp_lf4', type: 'seat', zone: 'left-front', subCol: 'default', y: 2310, isQuickRelease: false, width: 420 },
+                    { id: 'sp_rf1', type: 'seat', zone: 'right-front', subCol: 'default', y: 240, isQuickRelease: false, width: 420 },
+                    { id: 'sp_rf2', type: 'seat', zone: 'right-front', subCol: 'default', y: 860, isQuickRelease: false, width: 420 },
+                    { id: 'sp_w1', type: 'wheelchair', zone: 'center', subCol: 'default', y: 760 },
+                    { id: 'sp_w2', type: 'wheelchair', zone: 'center', subCol: 'default', y: 2040 },
+                    { id: 'sp_w3', type: 'wheelchair', zone: 'center', subCol: 'default', y: 3320 },
+                    { id: 'sp_w4', type: 'wheelchair', zone: 'right-front', subCol: 'default', y: 1480 },
+                    { id: 'sp_w5', type: 'wheelchair', zone: 'right-rear', subCol: 'default', y: 3640 }
+                ],
+                alt_seats: 6,
+                alt_wheelchairs: 5,
+                drawing_url: ''
+            },
             {
                 id: 'TA_REC_1',
                 model_id: 'MODEL_FRONT_DOOR_5300',
@@ -1629,8 +1697,8 @@
                 ? rec.items
                 : buildAutoLayoutState(rec.seats, rec.wheelchairs, mDims, Boolean(modelObj.hasFrontLeftRearFacing), rec.tracks).items;
 
-            // 橫向縮圖：車頭在左，車尾在右，補上 scale(${scale}) 修正比例
-            let inner = `<g transform="translate(${(L + cabLen + padX) * scale}, ${padY * scale}) rotate(90) scale(${scale})">`;
+            // 橫向縮圖：車頭在左 (-cabLen..0)，車尾在右 (0..L)，旋轉 90° 後 Y∈[-cabLen, L] 對應 X∈[0, L+cabLen]，故 translate X 為 (L + padX) * scale 即可完美置中
+            let inner = `<g transform="translate(${(L + padX) * scale}, ${padY * scale}) rotate(90) scale(${scale})">`;
             inner += `<rect x="0" y="-${cabLen}" width="${W}" height="${L + cabLen}" rx="45" fill="#ffffff" stroke="#1e293b" stroke-width="26"/>`;
             inner += `<line x1="${W * 0.48}" y1="0" x2="${W}" y2="0" stroke="#1e293b" stroke-width="20"/>`;
             inner += `<rect x="${W - 560}" y="-620" width="460" height="480" rx="40" fill="#e2e8f0" stroke="#1e293b" stroke-width="18"/>`;
@@ -1690,7 +1758,7 @@
             });
 
             inner += `</g>`;
-            return `<svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-36 mx-auto" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+            return `<svg viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet" class="w-full h-36 mx-auto block" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
         }
 
         function filterHomeDatabase() {
