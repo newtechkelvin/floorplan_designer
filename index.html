@@ -249,6 +249,14 @@
                                 <option value="right-rear">右輪拱後區</option>
                             </select>
                         </div>
+                        <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-600">新增座椅單座寬度：</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" id="btnNewSeatW380" onclick="setNewSeatWidth(380)" class="px-2 py-0.5 rounded border text-[11px] font-bold transition bg-white text-slate-600 border-slate-300 hover:bg-blue-50">380</button>
+                                <button type="button" id="btnNewSeatW420" onclick="setNewSeatWidth(420)" class="px-2 py-0.5 rounded border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600">420</button>
+                                <button type="button" id="btnNewSeatW440" onclick="setNewSeatWidth(440)" class="px-2 py-0.5 rounded border text-[11px] font-bold transition bg-white text-slate-600 border-slate-300 hover:bg-blue-50">440</button>
+                            </div>
+                        </div>
                         <div class="grid grid-cols-3 gap-1.5">
                             <button onclick="addItem('seat', false)" class="py-1.5 px-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-[11px] font-medium text-slate-700">+ 固定椅</button>
                             <button onclick="addItem('seat', true)" class="py-1.5 px-2 bg-white hover:bg-blue-50 border border-blue-300 rounded-lg text-[11px] font-medium text-blue-700">+ 快拆椅</button>
@@ -312,7 +320,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>
                         地台紅色鋁軌規格：中心點間距 <span class="underline font-bold" id="trackPitchDisplay">110 mm</span>
                     </div>
-                    <p class="text-[11px] text-red-700">車廂劃分為 5 個獨立區域，可分別選擇安裝 1 至 4 條路軌。左右單軌會自動置中對稱（兩側離牆距離相等）；輪椅位建議配置 2 至 4 條路軌。</p>
+                    <p class="text-[11px] text-red-700">車廂劃分為 5 個獨立區域，可分別選擇安裝 0 至 4 條路軌（選 0 條即取消該區路軌）。左右單軌會自動置中對稱；輪椅位建議配置 2 至 4 條路軌。</p>
                 </div>
 
                 <div id="zoneTrackControls" class="space-y-3"></div>
@@ -330,7 +338,19 @@
                 </p>
 
                 <div class="space-y-3 border-b border-slate-200 pb-4">
-                    <h4 class="text-xs font-bold text-slate-700 uppercase">車廂客艙與左側上落門規格</h4>
+                    <h4 class="text-xs font-bold text-slate-700 uppercase">車廂客艙、座椅與左側上落門規格</h4>
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span>預設單人座椅寬度</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" id="btnSeatW380" onclick="setQuickSeatWidth(380)" class="px-2 py-0.5 rounded border text-[11px] font-bold transition bg-white text-slate-600 border-slate-300 hover:bg-blue-50">380</button>
+                                <button type="button" id="btnSeatW420" onclick="setQuickSeatWidth(420)" class="px-2 py-0.5 rounded border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600">420</button>
+                                <button type="button" id="btnSeatW440" onclick="setQuickSeatWidth(440)" class="px-2 py-0.5 rounded border text-[11px] font-bold transition bg-white text-slate-600 border-slate-300 hover:bg-blue-50">440</button>
+                                <span class="font-mono font-bold text-blue-600 ml-1"><span id="valSeatWidth">420</span> mm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rangeSeatWidth" min="360" max="480" step="10" value="420" oninput="updateDim('seatWidth', this.value)" class="w-full">
+                    </div>
                     <div>
                         <div class="flex justify-between text-xs mb-1">
                             <span>輪椅空間佔用寬度</span>
@@ -404,12 +424,7 @@
                     <span class="hidden sm:inline text-slate-300">|</span>
                     <div class="flex items-center gap-2.5 text-[11px]">
                         <span class="flex items-center gap-1"><span class="w-3 h-3 inline-block border-2 border-slate-800 bg-white rounded-xs"></span> 固定椅</span>
-                        <span class="flex items-center gap-1"><span class="w-3 h-3 inline-block border-2 border-blue-600 bg-blue-50 rounded-xs"></span> 快拆椅</span>
-                        <span class="flex items-center gap-1"><span class="w-3 h-1 bg-red-600 inline-block"></span> 紅色地台軌 (<span id="headerPitchLabel">110</span>mm)</span>
-                    </div>
-                </div>
-
-                <div id="selectedToolbar" class="hidden flex items-center gap-2 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-lg">
+                <div id="selectedToolbar" class="hidden flex flex-wrap items-center gap-2 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-lg">
                     <span class="text-orange-800 font-semibold" id="selectedItemLabel">已選取物件</span>
                     <select id="selectMoveZone" onchange="moveSelectedToZone(this.value)" class="text-[11px] bg-white border border-orange-300 rounded px-1.5 py-0.5 font-medium text-slate-700" title="切換所屬分區">
                         <option value="center">移至：中央主通道區</option>
@@ -417,6 +432,11 @@
                         <option value="left-rear">移至：左輪拱後區</option>
                         <option value="right-front">移至：右輪拱前區</option>
                         <option value="right-rear">移至：右輪拱後區</option>
+                    </select>
+                    <select id="selectSeatWidth" onchange="changeSelectedSeatWidth(this.value)" class="text-[11px] bg-white border border-blue-300 rounded px-1.5 py-0.5 font-bold text-blue-800" title="獨立設定此座椅的單座寬度">
+                        <option value="380">單座寬: 380mm</option>
+                        <option value="420">單座寬: 420mm</option>
+                        <option value="440">單座寬: 440mm</option>
                     </select>
                     <button id="btnToggleSeatCapacity" onclick="toggleSelectedSeatCapacity()" class="px-2 py-0.5 bg-white border border-indigo-300 hover:bg-indigo-100 rounded text-indigo-800 font-semibold">單/雙人座</button>
                     <button id="btnToggleQuickRelease" onclick="toggleSelectedSeatType()" class="px-2 py-0.5 bg-white border border-orange-300 hover:bg-orange-100 rounded text-orange-800 font-medium">切換固定/快拆</button>
@@ -744,6 +764,7 @@
         let currentAppPage = 'home';
         let currentViewMode = '2d';
         let currentPresetName = BUILTIN_TA_RECORDS[0].title;
+        let newSeatWidthDefault = 420;
 
         // ==========================================
         // 1A. 無需 layout_json 時的自動佈局演算引擎 (支援依據 tracks_json 分區排位)
@@ -1420,7 +1441,7 @@
             displayItems.forEach(it => {
                 if (it.type === 'seat') {
                     const count = it.seatCount === 2 ? 2 : 1;
-                    const singleW = mDims.seatWidth;
+                    const singleW = it.seatWidth || mDims.seatWidth;
                     const totalW = singleW * count;
                     const iy = it.zone.includes('left')
                         ? (W + 80 - totalW - 20)
@@ -1494,6 +1515,46 @@
             syncDimSlidersFromState();
             updateActiveTaBanner();
             switchAppPage('designer');
+        }
+
+        function switchTab(tabName) {
+            ['config', 'tracks', 'dimensions'].forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const tabBtn = document.getElementById(`tab-${t}`);
+                if (panel) panel.classList.toggle('hidden', t !== tabName);
+                if (tabBtn) {
+                    tabBtn.className = t === tabName
+                        ? 'py-3 text-blue-600 border-b-2 border-blue-600 bg-white'
+                        : 'py-3 text-slate-500 hover:text-slate-800';
+                }
+            });
+            if (tabName === 'tracks') {
+                renderZoneTrackControls();
+            }
+        }
+
+        function switchViewMode(mode) {
+            currentViewMode = mode;
+            const c2d = document.getElementById('container2D');
+            const c3d = document.getElementById('container3D');
+            const btn2d = document.getElementById('btnView2D');
+            const btn3d = document.getElementById('btnView3D');
+
+            if (mode === '2d') {
+                if (c2d) c2d.classList.remove('hidden');
+                if (c3d) c3d.classList.add('hidden');
+                if (btn2d) btn2d.className = 'px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white shadow transition';
+                if (btn3d) btn3d.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1';
+                renderAll();
+            } else {
+                if (c2d) c2d.classList.add('hidden');
+                if (c3d) c3d.classList.remove('hidden');
+                if (btn3d) btn3d.className = 'px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white shadow transition flex items-center gap-1';
+                if (btn2d) btn2d.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition';
+                init3DIfNeeded();
+                resize3D();
+                render3DScene();
+            }
         }
 
         function onDesignerModelChange(newModelId) {
@@ -1758,7 +1819,8 @@
 
         function getTrackXPositions(zoneId) {
             const bounds = getZoneBounds(zoneId);
-            const count = zoneTracks[zoneId] || 1;
+            const count = zoneTracks[zoneId] !== undefined ? zoneTracks[zoneId] : 1;
+            if (count <= 0) return [];
             const pitch = dims.trackPitch;
             const totalSpan = (count - 1) * pitch;
             const startX = bounds.trackCenterX - totalSpan / 2;
@@ -1774,14 +1836,34 @@
             return dims.seatWidth * (item.seatCount === 2 ? 2 : 1);
         }
 
+        function getSeatSingleWidth(item) {
+            if (!item || item.type !== 'seat') return dims.seatWidth;
+            return item.seatWidth || dims.seatWidth;
+        }
+
+        function getSeatSpanWidth(item) {
+            if (!item || item.type !== 'seat') return dims.wcWidth;
+            return getSeatSingleWidth(item) * (item.seatCount === 2 ? 2 : 1);
+        }
+
         function getItemCenterX(item) {
             const wallThickness = 60;
             const innerLeft = wallThickness;
             const innerRight = wallThickness + dims.cabinWidth;
             const bounds = getZoneBounds(item.zone);
 
-            if (item.type === 'seat' && item.seatCount === 2) {
+            if (item.type === 'seat') {
+                const singleW = getSeatSingleWidth(item);
                 const totalW = getSeatSpanWidth(item);
+
+                if (item.zone === 'right-front' && zoneTracks['right-front'] >= 3 && item.seatCount !== 2) {
+                    if (item.subCol === 'inner') {
+                        return innerRight - dims.seatWidth - 25 - singleW / 2;
+                    } else {
+                        return innerRight - singleW / 2;
+                    }
+                }
+
                 if (item.zone.includes('left')) {
                     return innerLeft + totalW / 2;
                 }
@@ -1789,14 +1871,6 @@
                     return innerRight - totalW / 2;
                 }
                 return bounds.trackCenterX;
-            }
-
-            if (item.zone === 'right-front' && zoneTracks['right-front'] >= 3 && item.type === 'seat') {
-                if (item.subCol === 'inner') {
-                    return innerRight - dims.seatWidth - 25 - dims.seatWidth / 2;
-                } else {
-                    return innerRight - dims.seatWidth / 2;
-                }
             }
 
             if (item.type === 'wheelchair') {
@@ -1810,6 +1884,30 @@
 
             return bounds.trackCenterX;
         }
+
+        function setNewSeatWidth(widthMm) {
+            newSeatWidthDefault = widthMm;
+            [380, 420, 440].forEach(w => {
+                const btn = document.getElementById(`btnNewSeatW${w}`);
+                if (!btn) return;
+                btn.className = newSeatWidthDefault === w
+                    ? 'px-2 py-0.5 rounded border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600'
+                    : 'px-2 py-0.5 rounded border text-[11px] font-bold transition bg-white text-slate-600 border-slate-300 hover:bg-blue-50';
+            });
+        }
+
+        function changeSelectedSeatWidth(widthVal) {
+            const item = items.find(i => i.id === selectedId);
+            if (!item || item.type !== 'seat') return;
+            const w = parseInt(widthVal, 10);
+            if (![380, 420, 440].includes(w)) return;
+            item.seatWidth = w;
+            markLayoutModified();
+            currentPresetName = '自訂修改配置 (Custom Layout)';
+            renderAll();
+            showToast(`已將選取座椅的單座寬度設定為 ${w} mm`);
+        }
+
         function addItem(type, isQuickRelease, seatCount = 1) {
             const targetZone = document.getElementById('selectAddZone').value;
             const defaultY = targetZone.includes('rear') ? (dims.archY + dims.archDepth + 80) : (dims.stepY + dims.stepLength + 80);
@@ -1820,7 +1918,7 @@
                 subCol: 'default',
                 y: defaultY,
                 isQuickRelease,
-                ...(type === 'seat' ? { seatCount: seatCount === 2 ? 2 : 1 } : {})
+                ...(type === 'seat' ? { seatCount: seatCount === 2 ? 2 : 1, seatWidth: newSeatWidthDefault } : {})
             };
             items.push(newItem);
             selectedId = newItem.id;
@@ -1829,7 +1927,7 @@
             renderAll();
             const labelStr = type === 'wheelchair'
                 ? '輪椅位'
-                : `${seatCount === 2 ? '雙人' : '單人'}${isQuickRelease ? '快拆椅' : '固定椅'}`;
+                : `${seatCount === 2 ? '雙人' : '單人'}${isQuickRelease ? '快拆椅' : '固定椅'} (${newSeatWidthDefault}mm)`;
             showToast(`已新增${labelStr}至【${ZONES.find(z => z.id === targetZone).shortName}】`);
         }
 
@@ -1838,66 +1936,30 @@
             if (item && item.type === 'seat') {
                 item.seatCount = item.seatCount === 2 ? 1 : 2;
                 item.subCol = 'default';
+                const singleW = getSeatSingleWidth(item);
                 markLayoutModified();
                 currentPresetName = '自訂修改配置 (Custom Layout)';
                 renderAll();
-                showToast(item.seatCount === 2 ? `已切換為雙人座 (${dims.seatWidth * 2}mm 寬 · 計 2 座)` : `已切換為單人座 (${dims.seatWidth}mm 寬 · 計 1 座)`);
+                showToast(item.seatCount === 2 ? `已切換為雙人座 (${singleW}×2=${singleW * 2}mm 寬 · 計 2 座)` : `已切換為單人座 (${singleW}mm 寬 · 計 1 座)`);
             }
         }
 
         function setQuickSeatWidth(widthMm) {
             const rangeEl = document.getElementById('rangeSeatWidth');
             if (rangeEl) rangeEl.value = widthMm;
+            newSeatWidthDefault = widthMm;
+            setNewSeatWidth(widthMm);
             updateDim('seatWidth', widthMm);
-            showToast(`已切換座椅單人基準寬度為 ${widthMm}mm (雙人座 ${widthMm * 2}mm)`);
+            showToast(`已切換預設單人座椅寬度為 ${widthMm}mm (雙人座 ${widthMm * 2}mm)`);
         }
 
         function updateSeatWidthPresetButtons() {
-            const btn380 = document.getElementById('btnSeatW380');
-            const btn420 = document.getElementById('btnSeatW420');
-            if (!btn380 || !btn420) return;
-            const activeCls = 'px-2 py-0.5 rounded border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600';
-            const normalCls = 'px-2 py-0.5 rounded border text-[11px] font-bold transition bg-white text-slate-600 border-slate-300 hover:bg-blue-50';
-            btn380.className = dims.seatWidth === 380 ? activeCls : normalCls;
-            btn420.className = dims.seatWidth === 420 ? activeCls : normalCls;
-        }
-
-        function switchViewMode(mode) {
-            currentViewMode = mode;
-            const c2d = document.getElementById('container2D');
-            const c3d = document.getElementById('container3D');
-            const b2d = document.getElementById('btnView2D');
-            const b3d = document.getElementById('btnView3D');
-            const rotBtn = document.getElementById('btnRotate2D');
-
-            if (mode === '2d') {
-                c2d.classList.remove('hidden');
-                c3d.classList.add('hidden');
-                if (rotBtn) rotBtn.classList.remove('hidden');
-                b2d.className = 'px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white shadow transition';
-                b3d.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1';
-                renderAll();
-            } else {
-                c2d.classList.add('hidden');
-                c3d.classList.remove('hidden');
-                if (rotBtn) rotBtn.classList.add('hidden');
-                b3d.className = 'px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white shadow transition flex items-center gap-1';
-                b2d.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition';
-                init3DIfNeeded();
-                resize3D();
-                render3DScene();
-            }
-        }
-
-        function switchTab(tab) {
-            ['config', 'tracks', 'dimensions'].forEach(t => {
-                document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
-                const btn = document.getElementById(`tab-${t}`);
-                if (t === tab) {
-                    btn.className = 'py-3 text-blue-600 border-b-2 border-blue-600 bg-white';
-                } else {
-                    btn.className = 'py-3 text-slate-500 hover:text-slate-800';
-                }
+            [380, 420, 440].forEach(w => {
+                const btn = document.getElementById(`btnSeatW${w}`);
+                if (!btn) return;
+                btn.className = dims.seatWidth === w
+                    ? 'px-2 py-0.5 rounded border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600'
+                    : 'px-2 py-0.5 rounded border text-[11px] font-bold transition bg-white text-slate-600 border-slate-300 hover:bg-blue-50';
             });
         }
 
@@ -1906,8 +1968,14 @@
             container.innerHTML = '';
 
             ZONES.forEach(z => {
-                const count = zoneTracks[z.id];
+                const count = zoneTracks[z.id] !== undefined ? zoneTracks[z.id] : 1;
                 const totalSpan = (count - 1) * dims.trackPitch;
+                const badgeText = count === 0
+                    ? '0 條軌 (已取消)'
+                    : (count > 1 ? `${count} 條軌 (總寬 ${totalSpan}mm)` : '1 條軌 (置中對稱)');
+                const badgeClass = count === 0
+                    ? 'text-[11px] font-mono bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold'
+                    : 'text-[11px] font-mono bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold';
                 const card = document.createElement('div');
                 card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2';
                 card.innerHTML = `
@@ -1916,23 +1984,39 @@
                             <div class="font-bold text-xs text-slate-800">${z.name}</div>
                             <div class="text-[11px] text-slate-500">${z.desc}</div>
                         </div>
-                        <span class="text-[11px] font-mono bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold">
-                            ${count} 條軌 ${count > 1 ? `(總寬 ${totalSpan}mm)` : '(置中對稱)'}
+                        <span class="${badgeClass}">
+                            ${badgeText}
                         </span>
                     </div>
-                    <div class="grid grid-cols-4 gap-1.5 pt-1">
-                        ${[1, 2, 3, 4].map(n => `
+                    <div class="grid grid-cols-5 gap-1.5 pt-1">
+                        ${[0, 1, 2, 3, 4].map(n => `
                             <button onclick="setZoneTrackCount('${z.id}', ${n})"
                                 class="py-1.5 rounded-lg text-xs font-bold border transition ${count === n
-                                    ? 'bg-red-600 text-white border-red-600 shadow-sm'
+                                    ? (n === 0 ? 'bg-slate-700 text-white border-slate-700 shadow-sm' : 'bg-red-600 text-white border-red-600 shadow-sm')
                                     : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50'}">
-                                ${n} 條
+                                ${n === 0 ? '0 條 (無)' : `${n} 條`}
                             </button>
                         `).join('')}
                     </div>
                 `;
                 container.appendChild(card);
             });
+        }
+
+        function setZoneTrackCount(zoneId, count) {
+            zoneTracks[zoneId] = count;
+            if (zoneId === 'right-front' && count < 3) {
+                items.forEach(item => {
+                    if (item.zone === 'right-front' && item.subCol === 'inner') {
+                        item.subCol = 'default';
+                    }
+                });
+            }
+            markLayoutModified();
+            renderZoneTrackControls();
+            renderAll();
+            const zShort = ZONES.find(z => z.id === zoneId).shortName;
+            showToast(count === 0 ? `已取消【${zShort}】的紅色路軌 (0 條)` : `已將【${zShort}】設為 ${count} 條紅色路軌`);
         }
 
         function setZoneTrackCount(zoneId, count) {
@@ -2382,6 +2466,14 @@
             document.getElementById('selectedItemLabel').textContent =
                 `${item.type === 'wheelchair' ? '輪椅位' : `${seatTypePrefix}${item.isQuickRelease ? '快拆椅' : '固定椅'}`} [${zName}]`;
             document.getElementById('selectMoveZone').value = item.zone;
+            const seatWSelect = document.getElementById('selectSeatWidth');
+            if (seatWSelect) {
+                seatWSelect.classList.toggle('hidden', item.type !== 'seat');
+                if (item.type === 'seat') {
+                    const curW = getSeatSingleWidth(item);
+                    seatWSelect.value = [380, 420, 440].includes(curW) ? String(curW) : '420';
+                }
+            }
             document.getElementById('btnToggleQuickRelease').classList.toggle('hidden', item.type !== 'seat');
             const capBtn = document.getElementById('btnToggleSeatCapacity');
             if (capBtn) {
@@ -2456,6 +2548,15 @@
 
             items.forEach(item => {
                 const itemLen = item.type === 'wheelchair' ? dims.wcLength : dims.seatDepth;
+                const trackCountInZone = zoneTracks[item.zone] !== undefined ? zoneTracks[item.zone] : 1;
+
+                if (trackCountInZone === 0 && (item.type === 'wheelchair' || item.isQuickRelease)) {
+                    collisionIds.add(item.id);
+                    messages.push({
+                        type: 'error',
+                        text: `【${ZONES.find(z => z.id === item.zone).shortName}】已設為 0 條路軌，不可安裝輪椅位或快拆座椅。`
+                    });
+                }
 
                 if (item.zone === 'left-front' && item.y < dims.stepY + dims.stepLength && item.y + itemLen > dims.stepY) {
                     collisionIds.add(item.id);
@@ -2679,7 +2780,8 @@
 
                 if (item.type === 'seat') {
                     const count = item.seatCount === 2 ? 2 : 1;
-                    const singleW = s(dims.seatWidth);
+                    const singleWVal = getSeatSingleWidth(item);
+                    const singleW = s(singleWVal);
                     const totalW = singleW * count;
                     const h = s(dims.seatDepth);
                     const x = s(centerX) - totalW / 2;
@@ -2713,7 +2815,7 @@
                             'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 9.5, 'font-weight': 'bold', fill: strokeColor,
                             ...(is2DHorizontal ? { transform: `rotate(90, ${txtX}, ${txtY})` } : {})
                         });
-                        const widthLabel = count === 2 ? `${dims.seatWidth}×2` : `${dims.seatWidth}`;
+                        const widthLabel = count === 2 ? `${singleWVal}×2` : `${singleWVal}`;
                         txt.textContent = item.rearFacing ? `${widthLabel}(倒後)` : (item.onArch ? `${widthLabel}(輪拱)` : widthLabel);
                         g.appendChild(txt);
                     }
@@ -3269,7 +3371,7 @@
 
                 if (item.type === 'seat') {
                     const seatColor = item.isQuickRelease ? 0x2563eb : ((item.onArch || item.rearFacing) ? 0x92400e : 0x1e293b);
-                    const seatMesh = create3DSeatMesh(dims.seatWidth, dims.seatDepth, seatColor, item.isQuickRelease, item.seatCount === 2 ? 2 : 1);
+                    const seatMesh = create3DSeatMesh(getSeatSingleWidth(item), dims.seatDepth, seatColor, item.isQuickRelease, item.seatCount === 2 ? 2 : 1);
                     const baseH = item.onArch ? dims.archHeight : 0;
                     seatMesh.position.set(cx, baseH, cz);
                     if (item.rearFacing) {
