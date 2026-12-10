@@ -663,7 +663,7 @@
 
             <!-- 2D CAD 工程圖容器 -->
             <div id="view2DWrapper" class="flex-1 cad-grid overflow-hidden flex items-center justify-center p-3 sm:p-4 relative">
-                <svg id="busCanvas" class="w-full h-full max-w-full max-h-full select-none drop-shadow-sm" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+                <svg id="busCanvas" class="w-1/2 h-1/2 max-w-full max-h-full select-none drop-shadow-sm" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
                 <div id="canvasHint2D" class="absolute bottom-3 left-4 bg-white/90 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-slate-200/90 text-[11px] text-slate-600 shadow-2xs pointer-events-none flex items-center gap-1.5">
                     <span class="text-blue-600 font-bold">💡 操作提示：</span>
                     <span>點擊物件可開啟上方懸浮編輯欄；直接拖曳可沿分區鋁軌前後微調位置。</span>
@@ -1697,7 +1697,6 @@
                 ? rec.items
                 : buildAutoLayoutState(rec.seats, rec.wheelchairs, mDims, Boolean(modelObj.hasFrontLeftRearFacing), rec.tracks).items;
 
-            // 橫向縮圖：車頭在左 (-cabLen..0)，車尾在右 (0..L)，旋轉 90° 後 Y∈[-cabLen, L] 對應 X∈[0, L+cabLen]，故 translate X 為 (L + padX) * scale 即可完美置中
             let inner = `<g transform="translate(${(L + padX) * scale}, ${padY * scale}) rotate(90) scale(${scale})">`;
             inner += `<rect x="0" y="-${cabLen}" width="${W}" height="${L + cabLen}" rx="45" fill="#ffffff" stroke="#1e293b" stroke-width="26"/>`;
             inner += `<line x1="${W * 0.48}" y1="0" x2="${W}" y2="0" stroke="#1e293b" stroke-width="20"/>`;
@@ -2441,7 +2440,7 @@
             const svg = document.getElementById('busCanvas');
             const W = dims.cabinWidth;
             const L = dims.cabinLength;
-            const cabDepth = 1120; // 依圖2比例設定駕駛艙總深度 (約 1120mm)
+            const cabDepth = 1120;
             const margin = orientation2D === 0 ? 520 : 380;
             const liftExt = dims.hasLift ? dims.liftLenOuter : 80;
 
@@ -2477,7 +2476,6 @@
                 html += `<g id="busRootGroup" transform="translate(${rawH - margin - cabDepth}, ${margin}) rotate(90)">`;
             }
 
-            // 1. 車身外殼與參考圖2比例繪製之司機室 (無助手席)
             const drvW = 500;
             const drvD = 540;
             const drvX = W - 90 - drvW;
@@ -2486,72 +2484,57 @@
             const steerCy = drvY - 125;
 
             html += `
-                <!-- 車身外輪廓 -->
                 <path d="M -30,0 L -30,-960 Q -30,-1090 220,-1120 Q ${W/2},-1155 ${W-220},-1120 Q ${W+30},-1090 ${W+30},-960 L ${W+30},${L+30} Q ${W+30},${L+60} ${W},${L+60} L 0,${L+60} Q -30,${L+60} -30,${L+30} Z" 
                       fill="#f8fafc" stroke="#0f172a" stroke-width="14"/>
-                <!-- 前擋風玻璃內弧線 -->
                 <path d="M 20,-950 Q ${W/2},-1055 ${W-20},-950" fill="none" stroke="#64748b" stroke-width="6"/>
                 
-                <!-- 客艙主地板 -->
                 <rect x="0" y="0" width="${W}" height="${L}" fill="#ffffff" stroke="#0f172a" stroke-width="10"/>
 
-                <!-- 左側前艙走道與左前側台 (取消助手席) -->
                 <rect x="35" y="-620" width="320" height="490" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="7"/>
                 <line x1="420" y1="-780" x2="420" y2="0" stroke="#94a3b8" stroke-width="5" stroke-dasharray="18,14"/>
                 <line x1="${drvX - 185}" y1="-740" x2="${drvX - 185}" y2="0" stroke="#64748b" stroke-width="6"/>
 
-                <!-- 駕駛艙非對稱儀表台 (Dashboard) -->
                 <path d="M 25,-935 L 480,-935 L 480,-835 L 610,-805 Q ${W*0.68},-855 ${W-35},-845 L ${W-35},-945 Q ${W*0.65},-995 480,-960 L 25,-960 Z" 
                       fill="#e2e8f0" stroke="#334155" stroke-width="7"/>
-                <!-- 儀表板通風口與中控螢幕細節 -->
                 <rect x="75" y="-915" width="260" height="55" rx="10" fill="#cbd5e1" stroke="#475569" stroke-width="5"/>
                 <rect x="${drvX - 165}" y="-755" width="145" height="275" rx="18" fill="#e2e8f0" stroke="#334155" stroke-width="6"/>
                 <circle cx="${drvX - 115}" cy="-705" r="24" fill="#ffffff" stroke="#475569" stroke-width="5"/>
                 <rect x="${drvX - 125}" y="-650" width="65" height="125" rx="12" fill="#cbd5e1" stroke="#334155" stroke-width="5"/>
 
-                <!-- 方向盤 (Steering Wheel) -->
                 <circle cx="${steerCx}" cy="${steerCy}" r="145" fill="none" stroke="#1e293b" stroke-width="14"/>
                 <circle cx="${steerCx}" cy="${steerCy}" r="42" fill="#cbd5e1" stroke="#1e293b" stroke-width="8"/>
                 <line x1="${steerCx - 135}" y1="${steerCy}" x2="${steerCx - 42}" y2="${steerCy}" stroke="#1e293b" stroke-width="10"/>
                 <line x1="${steerCx + 42}" y1="${steerCy}" x2="${steerCx + 135}" y2="${steerCy}" stroke="#1e293b" stroke-width="10"/>
                 <line x1="${steerCx}" y1="${steerCy + 42}" x2="${steerCx}" y2="${steerCy + 135}" stroke="#1e293b" stroke-width="10"/>
 
-                <!-- 右側獨立司機座椅 (Driver Seat) -->
                 <g transform="translate(${drvX}, ${drvY})">
                     <rect x="0" y="0" width="${drvW}" height="${drvD}" rx="48" fill="#e2e8f0" stroke="#1e293b" stroke-width="9"/>
-                    <!-- 椅背與頭枕 -->
                     <rect x="35" y="${drvD - 115}" width="${drvW - 70}" height="90" rx="28" fill="#cbd5e1" stroke="#1e293b" stroke-width="7"/>
                     <rect x="${drvW/2 - 115}" y="${drvD - 45}" width="230" height="55" rx="20" fill="#94a3b8" stroke="#1e293b" stroke-width="6"/>
-                    <!-- 左側扶手 -->
                     <rect x="-24" y="130" width="24" height="260" rx="10" fill="#94a3b8" stroke="#1e293b" stroke-width="5"/>
                     <text x="${drvW/2}" y="${drvD/2 - 10}" font-size="44" font-weight="bold" fill="#1e293b" text-anchor="middle">駕駛席</text>
                 </g>
 
-                <!-- 司機後方安全護欄與隔板 (參考圖2) -->
                 <line x1="${drvX - 185}" y1="0" x2="${W}" y2="0" stroke="#0f172a" stroke-width="12"/>
                 <path d="M ${drvX - 80},0 L ${drvX - 80},95 Q ${drvX - 80},125 ${drvX - 50},125 L ${W - 75},125 Q ${W - 45},125 ${W - 45},95 L ${W - 45},0" 
                       fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
 
-                <!-- 左右倒後鏡 (Mirrors - 參考圖2左前外伸鏡與右側鏡) -->
                 <path d="M -30,-960 L -135,-1060" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
                 <ellipse cx="-145" cy="-1075" rx="52" ry="26" transform="rotate(-35 -145 -1075)" fill="#cbd5e1" stroke="#1e293b" stroke-width="7"/>
                 <rect x="${W + 30}" y="-890" width="95" height="36" rx="10" fill="#cbd5e1" stroke="#1e293b" stroke-width="7"/>
             `;
 
-            // 2. 5大分區虛線網格
             ZONES.forEach(z => {
                 const b = getZoneBounds(z.id);
                 html += `<rect x="${b.xMin}" y="${b.yMin}" width="${b.xMax - b.xMin}" height="${b.yMax - b.yMin}" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-dasharray="28,20"/>`;
             });
 
-            // 3. 左側梯級
             html += `
                 <rect x="0" y="${dims.stepY}" width="${dims.stepWidth}" height="${dims.stepLength}" fill="#e2e8f0" stroke="#334155" stroke-width="8"/>
                 <rect x="0" y="${dims.stepY}" width="${dims.stepWidth}" height="${dims.stepLength}" fill="url(#stepHatch)"/>
                 <text x="${dims.stepWidth/2}" y="${dims.stepY + dims.stepLength/2}" font-size="44" font-weight="bold" fill="#334155" text-anchor="middle" dominant-baseline="middle">左側梯級</text>
             `;
 
-            // 4. 左右後輪拱
             const archRightX = W - dims.archWidth;
             html += `
                 <rect x="0" y="${dims.archY}" width="${dims.archWidth}" height="${dims.archDepth}" fill="#fef3c7" stroke="#d97706" stroke-width="8"/>
@@ -2565,7 +2548,6 @@
                 <text x="${archRightX + dims.archWidth/2}" y="${dims.archY + dims.archDepth/2 + 30}" font-size="34" fill="#b45309" text-anchor="middle">H:${dims.archHeight}</text>
             `;
 
-            // 5. 5大分區紅色鋁軌
             ZONES.forEach(z => {
                 const tracks = getTrackXPositions(z.id);
                 const b = getZoneBounds(z.id);
@@ -2586,7 +2568,6 @@
                 html += `<text x="${labelX}" y="${labelY}" font-size="34" font-weight="bold" fill="${tagFill}" opacity="0.7" text-anchor="middle">${trackTagText}</text>`;
             });
 
-            // 6. 車尾輪椅升降台
             if (dims.hasLift) {
                 const liftX = (W - dims.liftWidth) / 2;
                 html += `
@@ -2600,7 +2581,6 @@
                 html += `<text x="${W/2}" y="${L + 135}" font-size="38" font-weight="bold" fill="#64748b" text-anchor="middle">車尾門 (不設輪椅升降台)</text>`;
             }
 
-            // 7. 繪製座椅、學童屏障與輪椅位
             items.forEach(item => {
                 const x = getItemX(item);
                 const y = item.y;
@@ -2616,9 +2596,9 @@
                     const isRF = Boolean(item.rearFacing);
                     const strokeColor = isRF ? '#d97706' : (isQR ? '#2563eb' : '#0f172a');
                     const fillColor = isRF ? '#fffbeb' : (isQR ? '#eff6ff' : (item.onArch ? '#fef3c7' : '#ffffff'));
-                    const backrestY = isRF ? (sD - 95) : 25;
-                    const textY = isRF ? (sD / 2 - 20) : (sD / 2 + 35);
-                    const subTextY = isRF ? (sD / 2 + 25) : (sD / 2 + 78);
+                    const backrestY = isRF ? 25 : (sD - 95);
+                    const textY = isRF ? (sD / 2 + 35) : (sD / 2 - 20);
+                    const subTextY = isRF ? (sD / 2 + 78) : (sD / 2 + 25);
 
                     const sizeLabel = count === 2 ? `${unitW}×2` : `${unitW}`;
                     let mainLabel = item.onArch ? `${sizeLabel}(輪拱)` : (isRF ? `${sizeLabel}(倒後)` : sizeLabel);
@@ -2670,7 +2650,6 @@
                 }
             });
 
-            // 8. 工程尺寸標註層
             if (showDimensions) {
                 html += renderDimensionsLayer(W, L);
             }
@@ -2948,13 +2927,11 @@
             rightWall.position.set(W / 2 + 0.02, 0.675, offsetZ + (L - cabD) / 2);
             bus3DGroup.add(rightWall);
 
-            // 司機後方半高隔板 (僅右側司機後方，左側保持開放上落通道)
             const driverBulkheadW = W * 0.55;
             const frontBulkhead = new THREE.Mesh(new THREE.BoxGeometry(driverBulkheadW, 1.15, 0.05), wallMat);
             frontBulkhead.position.set(W / 2 - driverBulkheadW / 2, 0.575, offsetZ);
             bus3DGroup.add(frontBulkhead);
 
-            // 駕駛艙儀表台、中控波棍台與右側司機椅 (無助手席)
             const cabMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
             const dashMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55 });
 
@@ -3121,7 +3098,6 @@
             seatPan.castShadow = true;
             g.add(seatPan);
 
-            // 車頭在 -Z、車尾在 +Z：標準前向座椅椅背設於 +Z 側 (d/2 - 0.045)，讓乘客面向車頭 (-Z)
             const backrest = new THREE.Mesh(new THREE.BoxGeometry(w - 0.02, 0.58, 0.09), cushionMat);
             backrest.position.set(0, 0.72, d / 2 - 0.045);
             backrest.castShadow = true;
@@ -3250,7 +3226,6 @@
             const wheelRadius = 0.28;
             const wheelGeo = new THREE.TorusGeometry(wheelRadius, 0.024, 12, 28);
             const wheelOffsetX = Math.max(0.22, bodyW / 2 - 0.02);
-            // 車頭在 -Z、車尾在 +Z：大後輪與靠背置於 +Z 側，小前輪置於 -Z 側，使輪椅面向車頭
             const wheelL = new THREE.Mesh(wheelGeo, frameMat);
             wheelL.rotation.y = Math.PI / 2;
             wheelL.position.set(-wheelOffsetX, wheelRadius, bodyL * 0.14);
@@ -3569,71 +3544,69 @@
 
             items.forEach(it => {
                 const zName = ZONES.find(z => z.id === it.zone)?.name.split(' ')[0] || it.zone;
-                const ix1 = getItemX(it);
-                const ix2 = ix1 + getItemTotalWidth(it);
+                if (it.onArch) return;
 
-                const zTracksCount = zoneTracks[it.zone] ?? 1;
-                if (zTracksCount === 0 && !it.onArch && (it.type === 'wheelchair' || (it.type === 'seat' && it.isQuickRelease))) {
-                    const objName = it.type === 'wheelchair' ? '輪椅位' : '快拆座椅';
-                    warnings.push(`路軌缺失警告：【${zName}】已設為 0 條路軌，不可安裝「${objName}」，請增加路軌或移至其他分區。`);
+                if (it.zone === 'left-front') {
+                    const y2 = it.y + getItemLength(it);
+                    if (it.y < dims.stepY + dims.stepLength - 10 && y2 > dims.stepY + 10) {
+                        warnings.push(`左側上落門警告：${zName}內物件阻擋了左側梯級上落通道 (Y=${dims.stepY}~${dims.stepY + dims.stepLength}mm)。`);
+                    }
                 }
 
-                if (it.type === 'wheelchair') {
-                    if (ix1 < dims.archWidth - 10 && ix2 > 10 && it.y < dims.archY + dims.archDepth && (it.y + dims.wcLength) > dims.archY) {
-                        warnings.push(`輪拱干涉警告：【${zName}】輪椅位延伸至後輪拱區域，輪椅不可停泊於輪拱上方。`);
-                    }
-                } else if (it.type === 'seat') {
-                    if (!it.onArch && it.zone !== 'center') {
-                        const hitLeftArch = (ix1 < dims.archWidth - 15 && it.y < dims.archY + dims.archDepth && (it.y + dims.seatDepth) > dims.archY);
-                        const hitRightArch = (ix2 > dims.cabinWidth - dims.archWidth + 15 && it.y < dims.archY + dims.archDepth && (it.y + dims.seatDepth) > dims.archY);
-                        if (hitLeftArch || hitRightArch) {
-                            warnings.push(`輪拱干涉警告：【${zName}】一般座椅與後輪拱重疊；若需裝於輪拱上請使用「輪拱固定椅」。`);
-                        }
-                    }
+                const tCount = zoneTracks[it.zone] ?? 0;
+                if (tCount === 0) {
+                    warnings.push(`無路軌警告：「${zName}」目前設為 0 條路軌，該區內的座椅/輪椅無法固定，請增加路軌或移走物件。`);
+                } else if (it.type === 'wheelchair' && tCount < 2) {
+                    warnings.push(`路軌安全警告：輪椅位 (${zName}) 至少需 2 條鋁軌固定，目前僅設 ${tCount} 條。`);
+                } else if (it.type === 'seat' && it.isQuickRelease && tCount < 2) {
+                    warnings.push(`快拆椅警告：快拆座椅 (${zName}) 建議配置 2 條鋁軌底座以確保鎖緊。`);
+                }
 
+                if (it.type === 'seat') {
                     const clr = getSeatFrontClearance(it);
-                    if (clr && clr.gap < minKnee) {
-                        warnings.push(`腳位空間不足：【${zName}】${it.rearFacing ? '倒後椅' : '座椅'}前緣距${clr.obstacleType}僅 ${clr.gap} mm（低於 ${minKnee} mm 標準）。`);
+                    if (clr && clr.gap >= -50 && clr.gap < minKnee) {
+                        const seatTitle = it.seatCount === 2 ? '雙人座' : '座椅';
+                        warnings.push(`腳位空間不足：${zName}${seatTitle}與前方「${clr.obstacleType}」淨距僅 ${clr.gap} mm（低於最少要求 ${minKnee} mm）。`);
                     }
-                }
-
-                if (ix1 < dims.stepWidth - 10 && it.y < dims.stepY + dims.stepLength && (it.y + getItemLength(it)) > dims.stepY) {
-                    warnings.push(`梯級干涉警告：【${zName}】物件擋住左側上落門梯級通道。`);
                 }
             });
 
             const aisleInfo = getLeftCenterAisleClearance();
             if (aisleInfo && !aisleInfo.isOk) {
-                warnings.push(`左中通道過窄：「${aisleInfo.leftSource}」與「${aisleInfo.rightSource}」之間淨寬僅 ${aisleInfo.gap} mm（低於最少 ${aisleInfo.minReq} mm 要求）。`);
-            }
-
-            if (!dims.hasLift && items.some(i => i.type === 'wheelchair')) {
-                warnings.push(`升降台提示：目前已取消車尾輪椅升降台，但車廂內仍設有輪椅停泊位，請確認無障礙上落方案。`);
+                warnings.push(`通道淨寬不足：「${aisleInfo.leftSource}」與「${aisleInfo.rightSource}」之間通道僅 ${aisleInfo.gap} mm（低於最少要求 ${aisleInfo.minReq} mm）。`);
             }
 
             if (warnings.length === 0) {
-                const archCount = items.filter(i => i.onArch).length;
-                const rfCount = items.filter(i => i.rearFacing).length;
-                const barrierCount = items.filter(i => i.type === 'barrier').length;
-                let extraNotes = [];
-                if (archCount > 0) extraNotes.push(`已設 ${archCount} 張後輪拱固定椅`);
-                if (rfCount > 0) extraNotes.push(`已設 ${rfCount} 張左頭180°倒後固定椅`);
-                if (barrierCount > 0) extraNotes.push(`已設 ${barrierCount} 組學童安全屏障`);
-                if (aisleInfo) extraNotes.push(`左中通道最小淨寬 ${aisleInfo.gap} mm (≥ ${aisleInfo.minReq} mm)`);
-
-                msgList.innerHTML = `
-                    <li class="text-emerald-400 font-semibold flex items-start gap-1.5"><span>✓</span> 所有座椅膝部空間 (≥ ${minKnee}mm)、通道及輪椅間距皆符合規格</li>
-                    ${extraNotes.map(n => `<li class="text-slate-300 flex items-start gap-1.5"><span>•</span> ${n}</li>`).join('')}
-                `;
+                msgList.innerHTML = `<li class="text-emerald-400 flex items-start gap-1.5"><span>✓</span> 所有座椅腳位 (≥${minKnee}mm)、左中通道 (≥${dims.minLeftAisleWidth || 300}mm) 與鋁軌規格均合乎標準</li>`;
             } else {
-                const uniqueWarnings = [...new Set(warnings)];
-                msgList.innerHTML = uniqueWarnings.map(w => `<li class="text-rose-400 font-semibold flex items-start gap-1.5"><span>⚠</span> <span>${w}</span></li>`).join('');
+                msgList.innerHTML = warnings.map(w => `<li class="text-rose-400 flex items-start gap-1.5"><span>⚠</span> <span>${w}</span></li>`).join('');
             }
         }
 
         // ==========================================
-        // 10. UI 控制項渲染與事件處理
+        // 10. UI 控制、分頁切換與匯出功能
         // ==========================================
+        function renderAll() {
+            const actualS = items.filter(i => i.type === 'seat').reduce((sum, s) => sum + (s.seatCount || 1), 0);
+            const actualW = items.filter(i => i.type === 'wheelchair').length;
+            document.getElementById('actualSeatsVal').textContent = actualS;
+            document.getElementById('actualWcVal').textContent = actualW;
+            document.getElementById('targetSeatsVal').textContent = targetSeats;
+            document.getElementById('targetWcVal').textContent = targetWheelchairs;
+            document.getElementById('capacityBadge').textContent = `${actualS}座 + ${actualW}輪椅`;
+            document.getElementById('headerPitchLabel').textContent = `${dims.trackPitch}mm`;
+            document.getElementById('trackPitchDisplay').textContent = `${dims.trackPitch} mm`;
+
+            updateOptionSwitcherUI();
+            updateSpecialSeatButtonsUI();
+            updateSelectedToolbar();
+            render2DCanvas();
+            if (currentViewMode === '3d') {
+                rebuild3DBusScene();
+            }
+            checkCollisionsAndRules();
+        }
+
         function switchViewMode(mode) {
             currentViewMode = mode;
             const btn2D = document.getElementById('btnView2D');
@@ -3647,97 +3620,18 @@
                 btn3D.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5';
                 wrap2D.classList.remove('hidden');
                 wrap3D.classList.add('hidden');
-                btnRot.classList.remove('hidden');
+                btnRot.classList.remove('opacity-40', 'pointer-events-none');
                 render2DCanvas();
             } else {
                 btn3D.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-xs transition flex items-center gap-1.5';
                 btn2D.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5';
-                wrap3D.classList.remove('hidden');
                 wrap2D.classList.add('hidden');
-                btnRot.classList.add('hidden');
+                wrap3D.classList.remove('hidden');
+                btnRot.classList.add('opacity-40', 'pointer-events-none');
                 init3DEngine();
                 on3DResize();
                 rebuild3DBusScene();
             }
-        }
-
-        function toggle2DOrientation() {
-            orientation2D = orientation2D === 0 ? 90 : 0;
-            document.getElementById('orientationLabel').textContent = orientation2D === 0 ? '直向 0°' : '橫向 90°';
-            render2DCanvas();
-        }
-
-        function togglePresetSection() {
-            isPresetExpanded = !isPresetExpanded;
-            const wrapper = document.getElementById('presetListWrapper');
-            const label = document.getElementById('presetToggleLabel');
-            if (!wrapper || !label) return;
-
-            if (isPresetExpanded) {
-                wrapper.classList.remove('hidden');
-                label.innerHTML = `收合 <svg class="w-3.5 h-3.5 rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>`;
-            } else {
-                wrapper.classList.add('hidden');
-                label.innerHTML = `展開 <svg class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>`;
-            }
-        }
-
-        function renderPresetList() {
-            const container = document.getElementById('presetListContainer');
-            const countPill = document.getElementById('presetCountPill');
-            if (countPill) countPill.textContent = taRecords.length;
-
-            container.innerHTML = taRecords.map(p => {
-                const isActive = (p.id === activeTaId);
-                return `
-                    <button onclick="loadTaRecordToDesigner('${p.id}')" class="w-full text-left p-2 rounded-xl border ${isActive ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40'} transition group">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-800 group-hover:text-blue-700 truncate">${p.title}</span>
-                            <span class="text-[10px] font-mono bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded shrink-0">${p.ta_cert_no}</span>
-                        </div>
-                        <p class="text-[10px] text-slate-500 mt-0.5 truncate">座椅: ${p.seat_brand_model}</p>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function renderTrackSettings() {
-            const container = document.getElementById('zoneTracksContainer');
-            container.innerHTML = ZONES.map(z => {
-                const cur = zoneTracks[z.id] ?? 1;
-                const totalSpan = cur > 1 ? (cur - 1) * dims.trackPitch : 0;
-                const infoBadge = cur === 0 ? '無路軌' : (cur === 1 ? '1 軌 (置中)' : `${cur} 軌 (${totalSpan}mm)`);
-                return `
-                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-slate-800">${z.name}</span>
-                            <span class="text-[10px] font-mono font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-200">
-                                ${infoBadge}
-                            </span>
-                        </div>
-                        <p class="text-[10px] text-slate-500 mb-2">${z.desc}</p>
-                        <div class="grid grid-cols-5 gap-1">
-                            ${[0, 1, 2, 3, 4].map(num => `
-                                <button onclick="setZoneTrackCount('${z.id}', ${num})" class="py-1.5 rounded-lg text-[11px] font-bold border transition ${cur === num ? (num === 0 ? 'bg-slate-700 text-white border-slate-700 shadow-2xs' : 'bg-red-600 text-white border-red-600 shadow-2xs') : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
-                                    ${num === 0 ? '0 條' : `${num} 條`}
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function setZoneTrackCount(zoneId, count) {
-            zoneTracks[zoneId] = count;
-            if (zoneId === 'right-front' && count < 3) {
-                items.forEach(it => {
-                    if (it.zone === 'right-front' && it.subCol === 'inner') it.subCol = 'outer';
-                });
-            }
-            markLayoutModified();
-            renderTrackSettings();
-            renderAll();
         }
 
         function switchTab(tabName) {
@@ -3753,262 +3647,211 @@
             if (tabName === 'tracks') renderTrackSettings();
         }
 
-        function setSeatWidthPreset(w) {
-            dims.seatWidth = Number(w);
-            const inp = document.getElementById('inpSeatWidth');
-            const valEl = document.getElementById('valSeatWidth');
-            if (inp) inp.value = dims.seatWidth;
-            if (valEl) valEl.textContent = `${dims.seatWidth} mm`;
-            updateSeatWidthPresetUI();
-            renderAll();
-            showToast(`已設定新座椅單座寬度為 ${w} mm (雙人座為 ${w * 2} mm)`);
-        }
+        function togglePresetSection() {
+            isPresetExpanded = !isPresetExpanded;
+            const wrapper = document.getElementById('presetListWrapper');
+            const label = document.getElementById('presetToggleLabel');
+            const icon = document.getElementById('presetToggleIcon');
 
-        function updateSeatWidthPresetUI() {
-            document.querySelectorAll('.seat-width-preset-btn').forEach(btn => {
-                const bw = Number(btn.getAttribute('data-w'));
-                if (bw === Number(dims.seatWidth)) {
-                    btn.className = 'seat-width-preset-btn py-1 px-2 rounded-lg text-xs font-bold border transition bg-blue-600 text-white border-blue-600 shadow-2xs';
-                } else {
-                    btn.className = 'seat-width-preset-btn py-1 px-2 rounded-lg text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
-                }
-            });
-        }
-
-        function updateDim(key, val) {
-            dims[key] = Number(val);
-            const labelMap = {
-                cabinLength: 'valCabinLength',
-                cabinWidth: 'valCabinWidth',
-                stepY: 'valStepY',
-                stepLength: 'valStepLength',
-                seatWidth: 'valSeatWidth',
-                seatDepth: 'valSeatDepth',
-                minKneeClearance: 'valMinKneeClearance',
-                minLeftAisleWidth: 'valMinLeftAisleWidth',
-                wcWidth: 'valWcWidth',
-                wcLength: 'valWcLength',
-                wcBodyWidth: 'valWcBodyWidth',
-                wcBodyLength: 'valWcBodyLength',
-                archDepth: 'valArchDepth',
-                archWidth: 'valArchWidth',
-                archHeight: 'valArchHeight',
-                trackPitch: 'valTrackPitch'
-            };
-            if (labelMap[key]) {
-                const suffix = ['archDepth', 'archWidth', 'archHeight'].includes(key) ? '' : ' mm';
-                document.getElementById(labelMap[key]).textContent = `${val}${suffix}`;
-            }
-            if (key === 'seatWidth') {
-                updateSeatWidthPresetUI();
-            }
-            if (key === 'trackPitch') {
-                document.getElementById('headerPitchLabel').textContent = `${val}mm`;
-                document.getElementById('trackPitchDisplay').textContent = `${val} mm`;
-                renderTrackSettings();
-            }
-            renderAll();
-        }
-
-        function toggleTailLift() {
-            dims.hasLift = !dims.hasLift;
-            updateTailLiftButtonUI();
-            renderAll();
-            showToast(dims.hasLift ? '已啟用車尾輪椅升降台' : '已取消顯示車尾輪椅升降台');
-        }
-
-        function updateTailLiftButtonUI() {
-            const btn = document.getElementById('btnToggleTailLift');
-            if (!btn) return;
-            if (dims.hasLift) {
-                btn.textContent = '已安裝';
-                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-600 text-white border-emerald-700';
+            if (isPresetExpanded) {
+                wrapper.classList.remove('hidden');
+                label.childNodes[0].textContent = '收起 ';
+                icon.style.transform = 'rotate(180deg)';
             } else {
-                btn.textContent = '未安裝 (無尾板)';
-                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-200 text-slate-700 border-slate-300';
+                wrapper.classList.add('hidden');
+                label.childNodes[0].textContent = '展開 ';
+                icon.style.transform = 'rotate(0deg)';
             }
         }
 
-        function syncDimSlidersFromState() {
-            const selModel = document.getElementById('designerModelSelect');
-            if (selModel) selModel.value = activeModelId;
-            const keys = ['cabinLength', 'cabinWidth', 'stepY', 'stepLength', 'seatWidth', 'seatDepth', 'minKneeClearance', 'minLeftAisleWidth', 'wcWidth', 'wcLength', 'wcBodyWidth', 'wcBodyLength', 'archDepth', 'archWidth', 'archHeight', 'trackPitch'];
-            keys.forEach(k => {
-                const inp = document.getElementById('inp' + k.charAt(0).toUpperCase() + k.slice(1));
-                if (inp && dims[k] !== undefined) inp.value = dims[k];
-                if (dims[k] !== undefined) {
-                    const labelMap = {
-                        cabinLength: 'valCabinLength', cabinWidth: 'valCabinWidth',
-                        stepY: 'valStepY', stepLength: 'valStepLength',
-                        seatWidth: 'valSeatWidth', seatDepth: 'valSeatDepth',
-                        minKneeClearance: 'valMinKneeClearance',
-                        minLeftAisleWidth: 'valMinLeftAisleWidth',
-                        wcWidth: 'valWcWidth', wcLength: 'valWcLength',
-                        wcBodyWidth: 'valWcBodyWidth', wcBodyLength: 'valWcBodyLength',
-                        archDepth: 'valArchDepth', archWidth: 'valArchWidth', archHeight: 'valArchHeight',
-                        trackPitch: 'valTrackPitch'
-                    };
-                    const suffix = ['archDepth', 'archWidth', 'archHeight'].includes(k) ? '' : ' mm';
-                    const el = document.getElementById(labelMap[k]);
-                    if (el) el.textContent = `${dims[k]}${suffix}`;
-                }
-            });
-            updateSeatWidthPresetUI();
-            updateTailLiftButtonUI();
-            document.getElementById('headerPitchLabel').textContent = `${dims.trackPitch}mm`;
-            document.getElementById('trackPitchDisplay').textContent = `${dims.trackPitch} mm`;
+        function renderPresetList() {
+            const container = document.getElementById('presetListContainer');
+            const countPill = document.getElementById('presetCountPill');
+            if (countPill) countPill.textContent = taRecords.length;
+
+            container.innerHTML = taRecords.map(p => {
+                const isActive = (p.id === activeTaId);
+                return `
+                    <button onclick="loadTaRecordToDesigner('${p.id}')" class="w-full text-left p-2 rounded-lg border ${isActive ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 bg-white'} hover:border-blue-500 hover:bg-blue-50/50 transition group">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-[11px] text-slate-800 group-hover:text-blue-700 truncate">${p.title}</span>
+                            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">${p.ta_cert_no}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-0.5 truncate">${p.remarks || ''}</p>
+                    </button>
+                `;
+            }).join('');
         }
 
-        function resetDimensions() {
-            const mObj = vehicleModels.find(m => m.model_id === activeModelId) || vehicleModels[0];
-            dims = { ...DEFAULT_DIMS, ...mObj.dims };
-            syncDimSlidersFromState();
+        function renderTrackSettings() {
+            const container = document.getElementById('zoneTracksContainer');
+            container.innerHTML = ZONES.map(z => {
+                const count = zoneTracks[z.id] ?? 1;
+                return `
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-bold text-xs text-slate-800">${z.name}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded ${count === 0 ? 'bg-slate-200 text-slate-700' : 'bg-red-100 text-red-700'}">${count === 0 ? '無路軌 (0條)' : count + ' 條鋁軌'}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mb-2">${z.desc}</p>
+                        <div class="grid grid-cols-5 gap-1">
+                            ${[0, 1, 2, 3, 4].map(n => `
+                                <button onclick="setZoneTrackCount('${z.id}', ${n})" class="py-1 rounded-lg text-[11px] font-bold border transition ${count === n ? (n === 0 ? 'bg-slate-700 text-white border-slate-700' : 'bg-red-600 text-white border-red-600') : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                                    ${n === 0 ? '無(0)' : n + '軌'}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setZoneTrackCount(zoneId, count) {
+            zoneTracks[zoneId] = count;
+            markLayoutModified();
+            renderTrackSettings();
             renderAll();
-            showToast('已重設為目前底盤預設尺寸');
         }
 
-        function addItem(type, isQuickRelease, seatCount = 1) {
+        function addItem(type, isQuickRelease = false, seatCount = 1) {
             const zone = document.getElementById('addZoneSelect').value;
-            const zTracks = zoneTracks[zone] ?? 1;
-            if (zTracks === 0 && (type === 'wheelchair' || isQuickRelease)) {
-                showToast('此分區已設為 0 條路軌，不可安裝輪椅位或快拆座椅');
-                return;
-            }
             const bounds = getZoneBounds(zone);
-            let startY = bounds.yMin + 60;
-            if (zone === 'left-front') startY = dims.stepY + dims.stepLength + 40;
+            let defaultY = bounds.yMin + 120;
+            if (zone === 'left-front') defaultY = dims.stepY + dims.stepLength + 60;
 
-            const zoneItems = items.filter(i => i.zone === zone);
-            if (zoneItems.length > 0) {
-                const maxBottom = Math.max(...zoneItems.map(i => i.y + getItemLength(i)));
-                startY = Math.min(bounds.yMax - (type === 'seat' ? dims.seatDepth : (type === 'barrier' ? 135 : dims.wcLength)), maxBottom + 60);
+            const existingInZone = items.filter(i => i.zone === zone && !i.onArch && !i.rearFacing);
+            if (existingInZone.length > 0) {
+                const maxBottom = Math.max(...existingInZone.map(i => i.y + getItemLength(i)));
+                defaultY = Math.min(bounds.yMax - getItemLength({ type, seatCount }), maxBottom + (type === 'barrier' ? 20 : 120));
             }
 
-            const newItem = {
-                id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 100),
-                type,
-                zone,
-                subCol: 'default',
-                y: Math.max(bounds.yMin, startY),
-                isQuickRelease: type === 'seat' ? isQuickRelease : false,
-                seatCount: (type === 'seat' || type === 'barrier') ? seatCount : 1
-            };
-            if (type === 'seat') {
-                newItem.width = dims.seatWidth;
-            } else if (type === 'barrier') {
-                newItem.width = seatCount === 2 ? 760 : 370;
-                newItem.depth = 135;
+            if (type === 'barrier') {
+                const defaultW = seatCount === 2 ? 760 : 370;
+                items.push({
+                    id: 'barrier_' + Date.now(),
+                    type: 'barrier',
+                    zone: zone,
+                    subCol: 'default',
+                    y: Math.round(defaultY / 10) * 10,
+                    seatCount: seatCount,
+                    width: defaultW,
+                    depth: 135
+                });
+                const label = seatCount === 2 ? '雙人學童安全屏障 (760mm)' : '單人學童安全屏障 (370mm)';
+                showToast(`已於「${ZONES.find(z => z.id === zone).name.split(' ')[0]}」新增${label}`);
+            } else {
+                const newItem = {
+                    id: 'item_' + Date.now(),
+                    type: type,
+                    zone: zone,
+                    subCol: 'default',
+                    y: Math.round(defaultY / 10) * 10,
+                    isQuickRelease: isQuickRelease,
+                    seatCount: type === 'seat' ? seatCount : 1
+                };
+                if (type === 'seat') {
+                    newItem.width = dims.seatWidth;
+                }
+                items.push(newItem);
+                const label = type === 'seat' ? (seatCount === 2 ? '雙人座椅' : '單人座椅') : '輪椅位';
+                showToast(`已於「${ZONES.find(z => z.id === zone).name.split(' ')[0]}」新增${label}`);
             }
-            items.push(newItem);
-            selectedItemId = newItem.id;
+
             markLayoutModified();
             renderAll();
         }
 
         function autoPlaceFirstRowBarriers() {
             items = items.filter(it => it.type !== 'barrier');
-            const candidateZones = ['left-front', 'right-front'];
+
+            const zonesToCheck = ['left-front', 'right-front', 'center', 'left-rear', 'right-rear'];
             let addedCount = 0;
 
-            candidateZones.forEach(z => {
-                const zoneSeats = items
-                    .filter(it => it.zone === z && it.type === 'seat' && !it.rearFacing && !it.onArch)
-                    .sort((a, b) => a.y - b.y);
-                if (zoneSeats.length === 0) return;
+            zonesToCheck.forEach(z => {
+                const seatsInZone = items.filter(it => it.type === 'seat' && it.zone === z && !it.rearFacing && !it.onArch);
+                if (seatsInZone.length === 0) return;
 
-                const firstY = zoneSeats[0].y;
-                const firstRowSeats = zoneSeats.filter(s => Math.abs(s.y - firstY) < 120);
-                const hasDoubleSeat = firstRowSeats.some(s => (s.seatCount || 1) === 2) || firstRowSeats.length >= 2;
-                const barrierSeatCount = hasDoubleSeat ? 2 : 1;
-                const barrierDepth = 135;
-                const barrierW = barrierSeatCount === 2 ? 760 : 370;
-                const bounds = getZoneBounds(z);
+                const subCols = [...new Set(seatsInZone.map(s => s.subCol || 'default'))];
+                subCols.forEach(sc => {
+                    const colSeats = seatsInZone.filter(s => (s.subCol || 'default') === sc);
+                    colSeats.sort((a, b) => a.y - b.y);
+                    const firstSeat = colSeats[0];
 
-                let targetBarrierY = firstY - barrierDepth - 240;
-                const minAllowedY = z === 'left-front' ? (dims.stepY + dims.stepLength + 15) : (bounds.yMin + 20);
-                if (targetBarrierY < minAllowedY) {
-                    targetBarrierY = Math.max(minAllowedY, firstY - barrierDepth - 120);
-                }
+                    const count = firstSeat.seatCount || 1;
+                    const barrierDepth = 135;
+                    const clearanceGap = 60;
+                    const barrierY = Math.max(20, firstSeat.y - barrierDepth - clearanceGap);
 
-                items.push({
-                    id: 'barrier_' + z + '_' + Date.now() + '_' + addedCount,
-                    type: 'barrier',
-                    zone: z,
-                    subCol: 'default',
-                    y: Math.round(targetBarrierY / 10) * 10,
-                    seatCount: barrierSeatCount,
-                    width: barrierW,
-                    depth: barrierDepth
+                    items.push({
+                        id: 'barrier_' + Date.now() + '_' + addedCount,
+                        type: 'barrier',
+                        zone: z,
+                        subCol: sc,
+                        y: Math.round(barrierY / 10) * 10,
+                        seatCount: count,
+                        width: count === 2 ? 760 : 370,
+                        depth: barrierDepth
+                    });
+                    addedCount++;
                 });
-                addedCount++;
             });
 
             if (addedCount > 0) {
                 markLayoutModified();
                 renderAll();
-                showToast(`已於左前／右前第一排座椅前方自動配置 ${addedCount} 組學童安全屏障`);
+                showToast(`已於各區第一排座椅前方自動配置 ${addedCount} 組學童安全屏障`);
             } else {
-                showToast('前區目前未有前向乘客座椅，無需配置學童屏障');
+                showToast('目前畫面無前向座椅可配置學童屏障');
             }
         }
 
         function updateSelectedToolbar() {
-            const bar = document.getElementById('selectedToolbar');
-            const item = items.find(i => i.id === selectedItemId);
-            if (!item) {
-                bar.classList.add('hidden');
+            const toolbar = document.getElementById('selectedToolbar');
+            if (!selectedItemId) {
+                toolbar.classList.add('hidden');
                 return;
             }
-            bar.classList.remove('hidden');
-            const isDouble = (item.seatCount || 1) === 2;
-            let typeName = '';
-            if (item.type === 'barrier') {
-                typeName = isDouble ? `雙人學童屏障 (${getItemTotalWidth(item)}mm)` : `單人學童屏障 (${getItemTotalWidth(item)}mm)`;
-            } else if (item.type === 'seat') {
-                const base = item.onArch ? '輪拱固定椅' : (item.rearFacing ? '180°倒後固定椅' : (item.isQuickRelease ? '快拆座椅' : '固定座椅'));
-                typeName = isDouble ? `雙人${base}` : base;
-            } else {
-                typeName = '輪椅停泊位';
+            const item = items.find(i => i.id === selectedItemId);
+            if (!item) {
+                toolbar.classList.add('hidden');
+                return;
             }
-            document.getElementById('selectedLabel').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> ${typeName} (Y=${item.y})`;
+
+            toolbar.classList.remove('hidden');
+            const isSeat = item.type === 'seat';
+            const isBarrier = item.type === 'barrier';
+            const count = item.seatCount || 1;
+            const unitW = getSeatUnitWidth(item);
+            const typeText = isBarrier
+                ? (count === 2 ? '雙人學童屏障 (760mm)' : '單人學童屏障 (370mm)')
+                : (isSeat ? (count === 2 ? `雙人座椅 (${unitW}×2)` : `單人座椅 (${unitW}mm)`) : '輪椅空間');
+            document.getElementById('selectedLabel').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span>已選取: ${typeText} (Y=${item.y}mm)`;
             document.getElementById('selectedZoneSelect').value = item.zone;
 
-            const btnSeatType = document.getElementById('btnToggleSeatType');
+            const btnType = document.getElementById('btnToggleSeatType');
             const btnDouble = document.getElementById('btnToggleDoubleSeat');
-            const seatWGroup = document.getElementById('selectedSeatWidthGroup');
+            const widthGroup = document.getElementById('selectedSeatWidthGroup');
 
-            if (item.type === 'seat' && !item.onArch && !item.rearFacing) {
-                btnSeatType.classList.remove('hidden');
-                btnDouble.classList.remove('hidden');
-                btnDouble.textContent = isDouble ? '拆回單人座' : '轉為雙人座';
-                seatWGroup.classList.remove('hidden');
-                const curUnitW = getSeatUnitWidth(item);
-                document.querySelectorAll('.sel-seat-w-btn').forEach(b => {
-                    const bw = Number(b.getAttribute('data-w'));
-                    if (bw === curUnitW) {
-                        b.className = 'sel-seat-w-btn text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white';
-                    } else {
-                        b.className = 'sel-seat-w-btn text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:bg-slate-600';
-                    }
+            btnType.classList.toggle('hidden', !isSeat);
+            btnDouble.classList.toggle('hidden', !isSeat && !isBarrier);
+            widthGroup.classList.toggle('hidden', !isSeat);
+
+            if (isSeat) {
+                btnDouble.textContent = count === 2 ? '轉為單人座' : '轉為雙人座';
+                document.querySelectorAll('.sel-seat-w-btn').forEach(btn => {
+                    const wVal = Number(btn.getAttribute('data-w'));
+                    const active = (unitW === wVal);
+                    btn.className = active
+                        ? 'sel-seat-w-btn text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 transition'
+                        : 'sel-seat-w-btn text-[10px] font-bold px-1.5 py-0.5 rounded text-slate-300 hover:bg-slate-700 transition';
                 });
-            } else if (item.type === 'barrier') {
-                btnSeatType.classList.add('hidden');
-                btnDouble.classList.remove('hidden');
-                btnDouble.textContent = isDouble ? '轉為單人屏障 (370)' : '轉為雙人屏障 (760)';
-                seatWGroup.classList.add('hidden');
-            } else {
-                btnSeatType.classList.add('hidden');
-                btnDouble.classList.add('hidden');
-                seatWGroup.classList.add('hidden');
+            } else if (isBarrier) {
+                btnDouble.textContent = count === 2 ? '轉為單人屏障 (370)' : '轉為雙人屏障 (760)';
             }
 
-            const btnSub = document.getElementById('btnToggleSubCol');
-            const zTracks = zoneTracks[item.zone] ?? 1;
-            if ((item.type === 'seat' || item.type === 'barrier') && !item.onArch && zTracks >= 3 && (item.zone === 'right-front' || item.zone === 'left-front')) {
-                btnSub.classList.remove('hidden');
-            } else {
-                btnSub.classList.add('hidden');
-            }
+            const btnSubCol = document.getElementById('btnToggleSubCol');
+            const tCount = zoneTracks[item.zone] ?? 1;
+            btnSubCol.classList.toggle('hidden', !((isSeat || isBarrier) && tCount >= 3));
         }
 
         function setSelectedSeatWidth(w) {
@@ -4017,7 +3860,24 @@
             item.width = Number(w);
             markLayoutModified();
             renderAll();
-            showToast(`已將此座椅單座寬度改為 ${w} mm`);
+            showToast(`已將此座椅單座寬度設為 ${w} mm`);
+        }
+
+        function toggleSelectedDoubleSeat() {
+            const item = items.find(i => i.id === selectedItemId);
+            if (!item) return;
+            if (item.type === 'seat') {
+                item.seatCount = (item.seatCount === 2) ? 1 : 2;
+                markLayoutModified();
+                renderAll();
+                showToast(item.seatCount === 2 ? '已轉換為雙人座椅' : '已轉換為單人座椅');
+            } else if (item.type === 'barrier') {
+                item.seatCount = (item.seatCount === 2) ? 1 : 2;
+                item.width = item.seatCount === 2 ? 760 : 370;
+                markLayoutModified();
+                renderAll();
+                showToast(item.seatCount === 2 ? '已轉換為雙人學童安全屏障 (760mm)' : '已轉換為單人學童安全屏障 (370mm)');
+            }
         }
 
         function moveSelectedToZone(newZone) {
@@ -4026,10 +3886,9 @@
             item.zone = newZone;
             item.subCol = 'default';
             item.onArch = false;
+            item.rearFacing = false;
             const bounds = getZoneBounds(newZone);
-            const itemLen = getItemLength(item);
-            let minY = newZone === 'left-front' ? (dims.stepY + dims.stepLength + 20) : bounds.yMin;
-            item.y = Math.max(minY, Math.min(bounds.yMax - itemLen, item.y));
+            item.y = (newZone === 'left-front') ? (dims.stepY + dims.stepLength + 50) : (bounds.yMin + 80);
             markLayoutModified();
             renderAll();
         }
@@ -4050,30 +3909,99 @@
             renderAll();
         }
 
-        function toggleSelectedDoubleSeat() {
-            const item = items.find(i => i.id === selectedItemId);
-            if (!item) return;
-            if (item.type === 'seat') {
-                item.seatCount = (item.seatCount === 2) ? 1 : 2;
-                if (!item.width) item.width = dims.seatWidth;
-                markLayoutModified();
-                renderAll();
-                showToast(item.seatCount === 2 ? `已轉為雙人座 (${item.width * 2}mm)` : `已拆回單人座 (${item.width}mm)`);
-            } else if (item.type === 'barrier') {
-                item.seatCount = (item.seatCount === 2) ? 1 : 2;
-                item.width = item.seatCount === 2 ? 760 : 370;
-                markLayoutModified();
-                renderAll();
-                showToast(item.seatCount === 2 ? '已轉為雙人學童安全屏障 (760mm)' : '已轉為單人學童安全屏障 (370mm)');
-            }
-        }
-
         function deleteSelected() {
             if (!selectedItemId) return;
             items = items.filter(i => i.id !== selectedItemId);
             selectedItemId = null;
             markLayoutModified();
             renderAll();
+        }
+
+        function setSeatWidthPreset(w) {
+            updateDim('seatWidth', w);
+            showToast(`新加入座椅預設單座寬度已設為 ${w} mm`);
+        }
+
+        function updateSeatWidthPresetButtonsUI() {
+            document.querySelectorAll('.seat-width-preset-btn').forEach(btn => {
+                const wVal = Number(btn.getAttribute('data-w'));
+                const isSelected = (dims.seatWidth === wVal);
+                if (btn.classList.contains('py-1')) {
+                    btn.className = isSelected
+                        ? 'seat-width-preset-btn py-1 px-2 rounded-lg text-xs font-bold border bg-blue-600 text-white border-blue-600 shadow-2xs transition'
+                        : 'seat-width-preset-btn py-1 px-2 rounded-lg text-xs font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
+                } else {
+                    btn.className = isSelected
+                        ? 'seat-width-preset-btn px-2 py-0.5 text-[11px] font-bold rounded border bg-blue-600 text-white border-blue-600 transition'
+                        : 'seat-width-preset-btn px-2 py-0.5 text-[11px] font-bold rounded border bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
+                }
+            });
+        }
+
+        function updateDim(key, val) {
+            dims[key] = Number(val);
+            if (key === 'cabinLength') {
+                dims.archY = Math.round(dims.cabinLength * 0.566);
+            }
+            const valEl = document.getElementById('val' + key.charAt(0).toUpperCase() + key.slice(1));
+            if (valEl) {
+                valEl.textContent = (key.startsWith('arch') && key !== 'archY') ? val : `${val} mm`;
+            }
+            if (key === 'seatWidth') {
+                updateSeatWidthPresetButtonsUI();
+            }
+            markLayoutModified();
+            renderAll();
+        }
+
+        function toggleTailLift() {
+            dims.hasLift = !dims.hasLift;
+            updateTailLiftButtonUI();
+            markLayoutModified();
+            renderAll();
+            showToast(dims.hasLift ? '已顯示車尾輪椅升降台' : '已取消車尾輪椅升降台');
+        }
+
+        function updateTailLiftButtonUI() {
+            const btn = document.getElementById('btnToggleTailLift');
+            if (!btn) return;
+            if (dims.hasLift) {
+                btn.textContent = '已安裝';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-600 text-white border-emerald-700';
+            } else {
+                btn.textContent = '不設尾板';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-200 text-slate-700 border-slate-300';
+            }
+        }
+
+        function syncDimSlidersFromState() {
+            const keys = ['cabinLength', 'cabinWidth', 'stepY', 'stepLength', 'seatWidth', 'seatDepth', 'minKneeClearance', 'minLeftAisleWidth', 'wcWidth', 'wcLength', 'wcBodyWidth', 'wcBodyLength', 'archDepth', 'archWidth', 'archHeight', 'trackPitch'];
+            keys.forEach(k => {
+                const inp = document.getElementById('inp' + k.charAt(0).toUpperCase() + k.slice(1));
+                const valEl = document.getElementById('val' + k.charAt(0).toUpperCase() + k.slice(1));
+                if (inp) inp.value = dims[k];
+                if (valEl) {
+                    valEl.textContent = (k.startsWith('arch') && k !== 'archY') ? dims[k] : `${dims[k]} mm`;
+                }
+            });
+            updateSeatWidthPresetButtonsUI();
+            updateTailLiftButtonUI();
+            const mSel = document.getElementById('designerModelSelect');
+            if (mSel) mSel.value = activeModelId;
+        }
+
+        function resetDimensions() {
+            const mObj = vehicleModels.find(m => m.model_id === activeModelId);
+            dims = mObj ? { ...DEFAULT_DIMS, ...mObj.dims } : { ...DEFAULT_DIMS };
+            syncDimSlidersFromState();
+            renderAll();
+            showToast('已重設為目前底盤預設尺寸');
+        }
+
+        function toggle2DOrientation() {
+            orientation2D = (orientation2D === 0) ? 90 : 0;
+            document.getElementById('orientationLabel').textContent = orientation2D === 0 ? '直向 0°' : '橫向 90°';
+            render2DCanvas();
         }
 
         function toggleDimensions() {
@@ -4083,53 +4011,43 @@
             renderAll();
         }
 
-        function updateCapacityCounter() {
-            const seats = items
-                .filter(i => i.type === 'seat')
-                .reduce((sum, s) => sum + (s.seatCount || 1), 0);
-            const wcs = items.filter(i => i.type === 'wheelchair').length;
-            document.getElementById('actualSeatsVal').textContent = seats;
-            document.getElementById('actualWcVal').textContent = wcs;
-            document.getElementById('capacityBadge').textContent = `${seats}座 + ${wcs}輪椅`;
-            document.getElementById('targetSeatsVal').textContent = targetSeats;
-            document.getElementById('targetWcVal').textContent = targetWheelchairs;
-        }
-
         function exportSVG() {
             if (currentViewMode === '3d') {
                 threeRenderer.render(threeScene, threeCamera);
                 const dataUrl = threeRenderer.domElement.toDataURL('image/png');
                 const a = document.createElement('a');
                 a.href = dataUrl;
-                a.download = `復康巴士3D立體圖_${document.getElementById('capacityBadge').textContent}.png`;
+                a.download = `復康巴士3D立體圖_${targetSeats}座${targetWheelchairs}輪椅.png`;
                 a.click();
-                showToast('已匯出 3D 立體設計圖 PNG！');
+                showToast('已成功匯出 3D 立體圖 PNG！');
                 return;
             }
 
             const svg = document.getElementById('busCanvas');
             const serializer = new XMLSerializer();
-            const svgStr = serializer.serializeToString(svg);
+            let source = serializer.serializeToString(svg);
+            if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+                source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+            }
+            const vb = svg.getAttribute('viewBox').split(' ').map(Number);
             const canvas = document.createElement('canvas');
-            const vb = svg.viewBox.baseVal;
-            canvas.width = vb.width * 0.6;
-            canvas.height = vb.height * 0.6;
+            canvas.width = vb[2] * 0.45;
+            canvas.height = vb[3] * 0.45;
             const ctx = canvas.getContext('2d');
             const img = new Image();
-            const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
+            const svgBlob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
 
             img.onload = function() {
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 URL.revokeObjectURL(url);
-
                 const a = document.createElement('a');
-                a.download = `復康巴士2D工程圖_${document.getElementById('capacityBadge').textContent}.png`;
                 a.href = canvas.toDataURL('image/png');
+                a.download = `復康巴士工程圖_${targetSeats}座${targetWheelchairs}輪椅.png`;
                 a.click();
-                showToast('已成功匯出 2D 工程平面圖 PNG！');
+                showToast('已成功匯出高解析度 2D 工程圖 PNG！');
             };
             img.src = url;
         }
@@ -4138,47 +4056,42 @@
             const el = document.getElementById('toastMsg');
             el.textContent = msg;
             el.classList.remove('opacity-0');
-            setTimeout(() => el.classList.add('opacity-0'), 3000);
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0');
+            }, 3500);
         }
 
-        function renderAll() {
-            render2DCanvas();
-            if (currentViewMode === '3d') {
-                rebuild3DBusScene();
-            }
-            updateCapacityCounter();
-            updateSelectedToolbar();
-            updateSpecialSeatButtonsUI();
-            updateOptionSwitcherUI();
-            checkCollisionsAndRules();
-        }
-
-        // 啟動初始化
-        window.onload = function() {
+        // ==========================================
+        // 11. 系統啟動初始化 (秒開本地快取 + 背景同步雲端)
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
             loadDatabaseFromCacheOrBuiltin();
             populateHomeFilters();
             filterHomeDatabase();
-            updateSyncBadge('已連線雲端試算表 · 同步最新資料中');
+            updateSyncBadge();
 
-            const firstRec = taRecords[0];
-            if (firstRec) {
+            if (taRecords.length > 0) {
+                const firstRec = taRecords[0];
                 const mObj = vehicleModels.find(m => m.model_id === firstRec.model_id) || vehicleModels[0];
                 activeModelId = mObj.model_id;
                 activeTaId = firstRec.id;
                 dims = { ...DEFAULT_DIMS, ...mObj.dims };
-                zoneTracks = { ...firstRec.tracks };
-                items = JSON.parse(JSON.stringify(firstRec.items));
-                altItems = firstRec.alt_items ? JSON.parse(JSON.stringify(firstRec.alt_items)) : null;
+                zoneTracks = { ...zoneTracks, ...firstRec.tracks };
+                items = JSON.parse(JSON.stringify(firstRec.items || []));
+                altItems = (firstRec.alt_items && firstRec.alt_items.length > 0) ? JSON.parse(JSON.stringify(firstRec.alt_items)) : null;
+                activeOptionMode = 'main';
                 targetSeats = firstRec.seats;
                 targetWheelchairs = firstRec.wheelchairs;
-                syncDimSlidersFromState();
-                updateOptionSwitcherUI();
-                renderPresetList();
-                renderTrackSettings();
+                document.getElementById('activeLoadedTitle').textContent = firstRec.title;
+                document.getElementById('activeLoadedCert').textContent = `TA: ${firstRec.ta_cert_no}`;
             }
 
+            syncDimSlidersFromState();
+            renderPresetList();
+            renderTrackSettings();
             syncGoogleSheetsInBackground(false);
-        };
+        });
     </script>
 </body>
 </html>
