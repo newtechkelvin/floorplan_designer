@@ -2276,6 +2276,54 @@
         @media (min-width: 1400px) {
             #page-designer > aside { width: 420px; }
         }
+
+        /* === 座位款式預覽 === */
+        .seat-style-panel { border:1px solid #c7d2fe; border-radius:12px; background:linear-gradient(180deg,#eef2ff,#ffffff); overflow:hidden; }
+        .seat-style-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px 8px; }
+        .seat-style-title { font-size:12px; font-weight:800; color:#1e293b; display:flex; align-items:center; gap:6px; }
+        .seat-style-badge { font-size:10px; font-weight:700; color:#4338ca; background:#e0e7ff; border:1px solid #c7d2fe; padding:2px 7px; border-radius:999px; white-space:nowrap; }
+        .seat-style-stage { margin:0 12px; background:radial-gradient(circle at 50% 18%,#ffffff 0,#e2e8f0 78%); border:1px solid #dbeafe; border-radius:12px; padding:8px 10px 4px; }
+        .seat-style-stage-views { display:flex; align-items:flex-end; justify-content:center; gap:10px; }
+        .seat-style-stage .seat-style-svg { height:150px; width:auto; max-width:62%; }
+        .seat-style-stage .seat-style-side-svg { height:150px; width:auto; max-width:34%; }
+        .seat-style-caption { text-align:center; font-size:11px; font-weight:700; color:#334155; padding:2px 4px 6px; }
+        .seat-style-caption span { color:#64748b; font-weight:600; }
+        .seat-style-controls { display:flex; flex-wrap:wrap; gap:6px; padding:9px 12px 0; }
+        .seat-style-seg { display:flex; background:#e2e8f0; border:1px solid #cbd5e1; border-radius:9px; padding:2px; gap:2px; }
+        .seat-style-seg button { border:0; background:transparent; color:#475569; font-size:11px; font-weight:700; padding:4px 9px; border-radius:7px; cursor:pointer; min-height:1.7rem; }
+        .seat-style-seg button.active { background:#1e293b; color:#fff; }
+        .seat-style-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 12px 4px; }
+        .seat-style-card { text-align:left; background:#fff; border:2px solid #e2e8f0; border-radius:12px; padding:7px 8px 8px; cursor:pointer; transition:border-color .15s, box-shadow .15s, transform .15s; min-height:0; }
+        .seat-style-card:hover { border-color:#a5b4fc; transform:translateY(-1px); }
+        .seat-style-card:focus-visible, .seat-style-seg button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+        .seat-style-card.active { border-color:#4f46e5; box-shadow:0 0 0 3px #e0e7ff; }
+        .seat-style-card .seat-style-svg { width:100%; height:82px; display:block; }
+        .seat-style-name { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12px; font-weight:800; color:#1e293b; margin-top:3px; }
+        .seat-style-check { display:none; font-size:10px; font-weight:800; color:#fff; background:#4f46e5; border-radius:999px; padding:1px 7px; }
+        .seat-style-card.active .seat-style-check { display:inline-block; }
+        .seat-style-desc { font-size:10.5px; line-height:1.45; color:#64748b; margin-top:2px; }
+        .seat-style-note { font-size:10.5px; line-height:1.55; color:#64748b; padding:6px 12px 11px; }
+        .seat-style-note strong { color:#475569; }
+
+        .seat-style-summary { margin:0 12px; background:#fff; border:1px solid #dbeafe; border-radius:12px; padding:9px 10px; text-align:center; font-size:11.5px; font-weight:700; color:#334155; line-height:1.6; }
+        .seat-style-summary span { color:#64748b; font-weight:600; }
+        .seat-style-toggle { border:1px solid #c7d2fe; background:#fff; color:#4338ca; font-size:11px; font-weight:800; padding:3px 10px; border-radius:999px; cursor:pointer; min-height:1.7rem; white-space:nowrap; }
+        .seat-style-toggle:hover { background:#eef2ff; }
+        #seatStyleBody.hidden { display:none; }
+        .seat-style-card-wrap { display:flex; flex-direction:column; gap:4px; }
+        .seat-style-card-wrap .seat-style-card { flex:1; width:100%; }
+        .seat-card-catalog { text-align:center; font-size:11px; font-weight:800; color:#4f46e5; text-decoration:none; padding:4px 6px; border:1px solid #c7d2fe; border-radius:8px; background:#eef2ff; }
+        .seat-card-catalog:hover { background:#e0e7ff; text-decoration:underline; }
+        .seat-catalog-link { display:inline-block; margin-top:5px; font-size:11.5px; font-weight:800; color:#fff; background:#4f46e5; text-decoration:none; padding:5px 12px; border-radius:999px; }
+        .seat-catalog-link:hover { background:#4338ca; text-decoration:underline; }
+        .seat-color-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px 0; font-size:11px; font-weight:800; color:#334155; }
+        .seat-color-name { font-weight:700; color:#475569; }
+        .seat-color-grid { display:grid; grid-template-columns:repeat(9,1fr); gap:5px; padding:7px 12px 2px; max-height:118px; overflow-y:auto; }
+        .seat-color-swatch { width:100%; aspect-ratio:1; min-height:0; border:2px solid rgba(15,23,42,.18); border-radius:7px; cursor:pointer; padding:0; }
+        .seat-color-swatch:hover { transform:scale(1.08); }
+        .seat-color-swatch.active { border-color:#4f46e5; box-shadow:0 0 0 2px #c7d2fe; }
+        .seat-color-swatch:focus-visible { outline:3px solid #93c5fd; outline-offset:1px; }
+        .seat-style-seg button:disabled { opacity:.38; cursor:not-allowed; }
         @media (max-width: 839.98px) {
             /* 窄屏直向堆疊時，畫布區給予固定可用高度，捲動即可完整操作 */
             #page-designer > section { width: 100%; height: 78vh; flex: none; }
@@ -2299,7 +2347,7 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <h1 class="text-sm sm:text-base font-bold tracking-tight leading-none">復康巴士類型評定與佈置系統</h1>
-                            <span class="hidden md:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-blue-300 border border-slate-700">VTA CAD v3</span>
+                            <span class="hidden md:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-blue-300 border border-slate-700">VTA CAD v3.2 · 真款座位預覽</span>
                         </div>
                         <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Type Approval 證書檢索 · 5分區鋁軌 · Main/Alt 雙模 · 2D/3D 工程設計</p>
                     </div>
@@ -2522,6 +2570,33 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                             依目標數量自動生成最佳佈置
                         </button>
+                    </div>
+
+
+                    <!-- 座位款式預覽 -->
+                    <div class="seat-style-panel" aria-label="座位款式預覽">
+                        <div class="seat-style-head">
+                            <span class="seat-style-title"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>真款座位預覽</span>
+                            <span class="seat-style-badge" id="seatStyleStatus">目前：Phoenix Blenheim</span><button type="button" class="seat-style-toggle" id="seatStyleToggleBtn" onclick="toggleSeatStylePanel()" aria-expanded="true" aria-controls="seatStyleBody">隱藏</button>
+                        </div>
+                        <div id="seatStyleBody">
+                        <div class="seat-style-summary" id="seatStyleCaption"></div>
+                        <div class="seat-style-grid" id="seatStyleGrid"></div>
+
+                        <div class="seat-style-controls">
+                            <div class="seat-style-seg" role="group" aria-label="座位闊度">
+                                <button type="button" data-model-width="420" onclick="setSeatModelWidth(420)">420 mm</button>
+                                <button type="button" data-model-width="380" onclick="setSeatModelWidth(380)">380 mm</button>
+                            </div>
+                            <div class="seat-style-seg" role="group" aria-label="扶手選配">
+                                <button type="button" data-armrest="off" onclick="setSeatArmrest(false)">無扶手</button>
+                                <button type="button" data-armrest="on" onclick="setSeatArmrest(true)">加扶手（選配）</button>
+                            </div>
+                        </div>
+                        <div class="seat-color-head"><span>座椅顏色（單色）</span><span class="seat-color-name" id="seatColorName">預設深灰</span></div>
+                        <div class="seat-color-grid" id="seatColorGrid" role="group" aria-label="座椅顏色選擇"></div>
+                        <p class="seat-style-note">所選型號、闊度、扶手同單色會套用到 2D／3D 座椅。四款均為<strong>三點式安全帶、420mm</strong>，Reen Seat 另可選 <strong>380mm</strong>；㩒型號會套用到乘客座位 2D／3D，並將乘客座寬設為所選闊度（位置不變，合規即時重算）。扶手為選配，預設無扶手。3D 外形為示意，唔代替廠方尺寸圖。</p>
+                        </div>
                     </div>
 
                     <div class="border border-slate-200 rounded-xl bg-white overflow-hidden">
@@ -3621,6 +3696,54 @@
         let currentViewMode = '2d';
         let isPresetExpanded = false;
 
+
+        // === 真款座位預覽：型號／規格／相片均由 Kelvin 2026-12-18 提供 ===
+        // 四款均為三點式安全帶、420mm；Reen Seat 另有 380mm；扶手選配；
+        // 顏色預設單色深灰，可選色卡（圖5/6）顏色。3D 外形按相片比例示意。
+        const SEAT_COLORS = [{"name": "預設深灰", "code": "", "hex": "#3a3f44"}, {"name": "Wisteria", "code": "ITA49", "hex": "#8f6a8a"}, {"name": "Hollyhock", "code": "ITA51", "hex": "#fbb1a2"}, {"name": "Daisy", "code": "ITA43", "hex": "#d8b983"}, {"name": "Punch", "code": "ITA35", "hex": "#eb5b53"}, {"name": "Carrot", "code": "ITA41", "hex": "#e87830"}, {"name": "Lemon", "code": "ITA33", "hex": "#e6aa31"}, {"name": "Envy", "code": "ITA55", "hex": "#4f446a"}, {"name": "Amplified", "code": "ITA52", "hex": "#cf302d"}, {"name": "Squash", "code": "ITA05", "hex": "#e24a32"}, {"name": "Flamingo", "code": "ITA34", "hex": "#bd4875"}, {"name": "Tomato", "code": "ITA08", "hex": "#a1293c"}, {"name": "Yellow", "code": "ITA03", "hex": "#e68f3f"}, {"name": "Amethyst", "code": "ITA17", "hex": "#5b325f"}, {"name": "Pink", "code": "ITA20", "hex": "#843a49"}, {"name": "Rust", "code": "ITA11", "hex": "#983c34"}, {"name": "Plum", "code": "ITA23", "hex": "#4b3446"}, {"name": "Sin", "code": "ITA50", "hex": "#321c1e"}, {"name": "Surf", "code": "ITA48", "hex": "#bdd3ac"}, {"name": "Bubbles", "code": "ITA38", "hex": "#a0aab8"}, {"name": "Spring", "code": "ITA40", "hex": "#aec244"}, {"name": "Sapphire", "code": "ITA16", "hex": "#2195a7"}, {"name": "Porcelain", "code": "ITA15", "hex": "#60687f"}, {"name": "Avocado", "code": "ITA06", "hex": "#7c8a3f"}, {"name": "Waterfall", "code": "ITA18", "hex": "#366a6e"}, {"name": "Sail", "code": "ITA54", "hex": "#2e3e58"}, {"name": "Olive", "code": "ITA09", "hex": "#6a7943"}, {"name": "Yucca", "code": "ITA30", "hex": "#2e6a3c"}, {"name": "Peacock", "code": "ITA19", "hex": "#28576f"}, {"name": "Clash", "code": "ITA56", "hex": "#044f97"}, {"name": "Breeze", "code": "ITA32", "hex": "#08534e"}, {"name": "Rocker", "code": "ITA53", "hex": "#2e3776"}, {"name": "Wreath", "code": "ITA29", "hex": "#2e3b2a"}, {"name": "Seaweed", "code": "ITA31", "hex": "#1a2e2d"}, {"name": "Marina", "code": "ITA21", "hex": "#223254"}, {"name": "Navy", "code": "ITA22", "hex": "#1d2b3c"}];
+        const SEAT_STYLES = {
+            blenheim: { id:'blenheim', name:'Phoenix Blenheim', desc:'420mm · 三點式 · 黃色頂部拉手', widths:[420], catalog:'https://drive.google.com/file/d/1e3Hyk2-9NmnwZbgPJ3cNU6v9vhTDVzed/view?usp=drive_link',
+                trim:'#dc2626', handle:'#facc15', backH:0.66, backT:0.09, panT:0.10, back2D:82 },
+            sirius: { id:'sirius', name:'Phoenix Sirius', desc:'420mm · 三點式 · 灰色三角拉手', widths:[420], catalog:'https://drive.google.com/file/d/19YULqqBTFDo84q-S1i7vco19ZLke3MJB/view?usp=drive_link',
+                trim:'#dc2626', handle:'#6b7280', backH:0.62, backT:0.085, panT:0.10, back2D:78 },
+            cteco: { id:'cteco', name:'Rescroft CT-ECO', desc:'420mm · 三點式 · 黃色側飾／拉手', widths:[420], catalog:'https://drive.google.com/file/d/1xsz9FuJJuoiDfwlWWhiOi-Kse-hdl73t/view?usp=drive_link',
+                trim:'#facc15', handle:'#facc15', backH:0.64, backT:0.085, panT:0.09, back2D:78 },
+            reen: { id:'reen', name:'Reen Seat', desc:'420／380mm · 三點式 · 一體高背', widths:[420, 380], catalog:'https://drive.google.com/file/d/1vnY0pqWXcehnYqlA9BEw26lUElO3rxSB/view?usp=drive_link',
+                trim:'#111827', handle:'#111827', backH:0.72, backT:0.11, panT:0.11, back2D:88 }
+        };
+        function seatStorageGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+        function seatStorageSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+        let activeSeatStyleId = SEAT_STYLES[seatStorageGet('rehab_bus_seat_model_v2')] ? seatStorageGet('rehab_bus_seat_model_v2') : 'blenheim';
+        let seatStylePanelHidden = seatStorageGet('rehab_bus_seat_panel_hidden_v2') === 'hidden';
+        let seatModelWidth = Number(seatStorageGet('rehab_bus_seat_model_width_v2')) === 380 ? 380 : 420;
+        let seatArmrestOn = seatStorageGet('rehab_bus_seat_armrest_v2') === 'on';
+        let seatColorHex = SEAT_COLORS.some(c => c.hex === seatStorageGet('rehab_bus_seat_color_v2'))
+            ? seatStorageGet('rehab_bus_seat_color_v2') : SEAT_COLORS[0].hex;
+        function getActiveSeatStyle() { return SEAT_STYLES[activeSeatStyleId] || SEAT_STYLES.blenheim; }
+        function currentSeatModelWidth() {
+            const style = getActiveSeatStyle();
+            return style.widths.includes(seatModelWidth) ? seatModelWidth : 420;
+        }
+        function getSeatColor() { return SEAT_COLORS.find(c => c.hex === seatColorHex) || SEAT_COLORS[0]; }
+        function shadeHex(hex, f) {
+            const n = parseInt(hex.slice(1), 16);
+            const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * f)));
+            const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * f)));
+            const b = Math.min(255, Math.max(0, Math.round((n & 255) * f)));
+            return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+        }
+        function tintHex(hex, f) { // f: 0=原色 1=白
+            const n = parseInt(hex.slice(1), 16);
+            const mix = v => Math.round(v + (255 - v) * f);
+            return '#' + [mix((n >> 16) & 255), mix((n >> 8) & 255), mix(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('');
+        }
+        function seatStyleTypeAccent(style, type) {
+            if (type === 'qr') return { css:'#2563eb', hex:0x2563eb };
+            if (type === 'rear') return { css:'#d97706', hex:0xd97706 };
+            if (type === 'arch') return { css:'#b45309', hex:0xb45309 };
+            return { css:style.trim, hex:parseInt(style.trim.slice(1), 16) };
+        }
+
         // 2D 視口縮放與平移狀態
         let zoom2D = 1.0;
         let pan2DX = 0;
@@ -4520,6 +4643,7 @@
             document.getElementById('activeLoadedCert').textContent = `TA: ${rec.ta_cert_no}`;
             document.getElementById('activeLoadedCert').className = 'text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-mono font-bold';
 
+            applySeatModelWidth(currentSeatModelWidth());
             reset2DView(false);
             syncDimSlidersFromState();
             updateOptionSwitcherUI();
@@ -4663,6 +4787,7 @@
             if (!mObj) return;
             activeModelId = mObj.model_id;
             dims = { ...dims, ...mObj.dims };
+            applySeatModelWidth(currentSeatModelWidth());
             syncDimSlidersFromState();
             renderAll();
             showToast(`已切換底盤規格：${mObj.name}`);
@@ -5199,18 +5324,37 @@
                     const isRF = Boolean(item.rearFacing);
                     const strokeColor = isRF ? '#d97706' : (isQR ? '#2563eb' : '#0f172a');
                     const fillColor = isRF ? '#fffbeb' : (isQR ? '#eff6ff' : (item.onArch ? '#fef3c7' : '#ffffff'));
-                    const backrestY = isRF ? 25 : (sD - 95);
+                    const seatStyle = getActiveSeatStyle();
+                    const backH2D = seatStyle.back2D;
+                    const backrestY = isRF ? 25 : (sD - 25 - backH2D);
                     const textY = isRF ? (sD / 2 + 35) : (sD / 2 - 20);
                     const subTextY = isRF ? (sD / 2 + 78) : (sD / 2 + 25);
 
                     const sizeLabel = count === 2 ? `${unitW}×2` : `${unitW}`;
                     let mainLabel = item.onArch ? `${sizeLabel}(輪拱)` : (isRF ? `${sizeLabel}(倒後)` : sizeLabel);
 
+                    let stylePattern2D = '';
+                    for (let u = 0; u < count; u++) {
+                        const ux = u * unitW;
+                        if (seatStyle.id === 'blenheim') {
+                            for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+                                stylePattern2D += `<circle cx="${ux + unitW * (0.28 + c * 0.22)}" cy="${backrestY + backH2D * (0.32 + r * 0.36)}" r="17" fill="none" stroke="${shadeHex(seatColorHex, 0.55)}" stroke-width="6" opacity="0.55"/>`;
+                            }
+                        } else if (seatStyle.id === 'sirius') {
+                            stylePattern2D += `<rect x="${ux + 22}" y="${backrestY + 10}" width="${unitW - 44}" height="${backH2D - 20}" rx="16" fill="none" stroke="#dc2626" stroke-width="6" stroke-dasharray="4,14" opacity="0.8"/>`;
+                        } else if (seatStyle.id === 'cteco') {
+                            stylePattern2D += `<rect x="${ux + 8}" y="18" width="26" height="${sD - 36}" rx="10" fill="#facc15" opacity="0.9"/><rect x="${ux + unitW - 34}" y="18" width="26" height="${sD - 36}" rx="10" fill="#facc15" opacity="0.9"/>`;
+                        } else if (seatStyle.id === 'reen') {
+                            stylePattern2D += `<line x1="${ux + unitW * 0.34}" y1="46" x2="${ux + unitW * 0.34}" y2="${sD - 46}" stroke="${tintHex(seatColorHex, 0.35)}" stroke-width="6"/><line x1="${ux + unitW * 0.66}" y1="46" x2="${ux + unitW * 0.66}" y2="${sD - 46}" stroke="${tintHex(seatColorHex, 0.35)}" stroke-width="6"/>`;
+                        }
+                        stylePattern2D += `<rect x="${ux + unitW - 52}" y="${isRF ? 42 : sD - 72}" width="30" height="30" rx="6" fill="#dc2626" opacity="0.9"/>`;
+                    }
                     html += `
                         <g class="draggable-item" data-id="${item.id}" transform="translate(${x}, ${y})">
                             <rect x="0" y="0" width="${totalW}" height="${sD}" rx="42" fill="${fillColor}" stroke="${strokeColor}" stroke-width="9" ${selGlow}/>
                             ${count === 2 ? `<line x1="${unitW}" y1="22" x2="${unitW}" y2="${sD - 22}" stroke="${strokeColor}" stroke-width="6" stroke-dasharray="22,16"/>` : ''}
-                            <rect x="30" y="${backrestY}" width="${totalW - 60}" height="70" rx="22" fill="${isRF ? '#fef3c7' : '#f1f5f9'}" stroke="${strokeColor}" stroke-width="7"/>
+                            <rect x="30" y="${backrestY}" width="${totalW - 60}" height="${backH2D}" rx="22" fill="${tintHex(seatColorHex, 0.78)}" stroke="${strokeColor}" stroke-width="7"/>
+                            ${stylePattern2D}
                             <text x="${totalW/2}" y="${textY}" font-size="44" font-weight="bold" fill="${strokeColor}" text-anchor="middle">${mainLabel}</text>
                             ${isQR ? `<text x="${totalW/2}" y="${subTextY}" font-size="30" font-weight="bold" fill="#2563eb" text-anchor="middle">快拆${count === 2 ? '雙人' : ''}</text>` : ''}
                             ${isRF ? `<text x="${totalW/2}" y="${subTextY}" font-size="28" font-weight="bold" fill="#b45309" text-anchor="middle">180°朝後</text>` : ''}
@@ -5634,7 +5778,7 @@
         }
 
         function get3DItemHeight(item) {
-            if (item.type === 'seat') return 1.18;
+            if (item.type === 'seat') return ({ blenheim: 1.24, sirius: 1.26, cteco: 1.24, reen: 1.18 })[getActiveSeatStyle().id] || 1.2;
             if (item.type === 'barrier') return 1.05;
             return 0.95;
         }
@@ -5959,7 +6103,7 @@
             steerWheel.position.set(W / 2 - 0.34, 0.76, offsetZ - 0.78);
             bus3DGroup.add(steerWheel);
 
-            const driverSeat = create3DSeatMesh(0.50, 0.54, false, false, false, 1);
+            const driverSeat = create3DDriverSeatMesh();
             driverSeat.position.set(W / 2 - 0.34, 0, offsetZ - 0.39);
             bus3DGroup.add(driverSeat);
 
@@ -6091,60 +6235,170 @@
             update3DCameraPosition();
         }
 
+        // 司機位：獨立固定款，唔跟乘客座位 model／顏色／扶手選配
+        function create3DDriverSeatMesh() {
+            const g = new THREE.Group();
+            const cushionMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.62 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.68 });
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.45, roughness: 0.38 });
+            const addBox = (sx, sy, sz, mat, x, y, z) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+                m.position.set(x, y, z);
+                m.castShadow = true;
+                g.add(m);
+                return m;
+            };
+            // 滑軌＋座墩
+            [-0.16, 0.16].forEach(x => addBox(0.045, 0.035, 0.42, frameMat, x, 0.018, 0));
+            addBox(0.30, 0.30, 0.30, frameMat, 0, 0.19, 0.02);
+            // 坐墊＋側翼
+            addBox(0.48, 0.11, 0.50, cushionMat, 0, 0.415, 0);
+            [-1, 1].forEach(side => {
+                const bolster = addBox(0.055, 0.09, 0.42, darkMat, side * 0.215, 0.47, -0.01);
+                bolster.rotation.z = -side * 0.12;
+            });
+            // 靠背＋側翼＋頭枕
+            const back = addBox(0.48, 0.62, 0.11, cushionMat, 0, 0.78, 0.20);
+            back.rotation.x = 0.06;
+            [-1, 1].forEach(side => {
+                const wing = addBox(0.055, 0.46, 0.07, darkMat, side * 0.215, 0.80, 0.15);
+                wing.rotation.y = -side * 0.25;
+            });
+            addBox(0.24, 0.16, 0.09, cushionMat, 0, 1.16, 0.22);
+            [-0.07, 0.07].forEach(x => addBox(0.025, 0.10, 0.025, frameMat, x, 1.06, 0.22));
+            g.userData.isDriverSeat = true;
+            return g;
+        }
+
         function create3DSeatMesh(w, d, isQR, isRearFacing, onArch, count = 1) {
             const g = new THREE.Group();
-            const cushionColor = isRearFacing ? 0xd97706 : (isQR ? 0x2563eb : (onArch ? 0xb45309 : 0x1e293b));
-            const cushionMat = new THREE.MeshStandardMaterial({ color: cushionColor, roughness: 0.55 });
-            const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.4 });
+            const style = getActiveSeatStyle();
+            const type = isRearFacing ? 'rear' : (isQR ? 'qr' : (onArch ? 'arch' : 'fixed'));
+            const mainHex = parseInt(seatColorHex.slice(1), 16);
+            const cushionMat = new THREE.MeshStandardMaterial({ color: mainHex, roughness: style.id === 'reen' ? 0.42 : 0.72 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: parseInt(shadeHex(seatColorHex, 0.55).slice(1), 16), roughness: 0.75 });
+            const blackMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
+            const trimMat = new THREE.MeshStandardMaterial({ color: parseInt(style.trim.slice(1), 16), roughness: 0.45 });
+            const handleMat = new THREE.MeshStandardMaterial({ color: parseInt(style.handle.slice(1), 16), roughness: 0.4, metalness: 0.15 });
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.45, roughness: 0.38 });
+            const beltMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+            const typeMat = new THREE.MeshStandardMaterial({ color: seatStyleTypeAccent(style, type).hex, roughness: 0.45 });
 
             const unitCount = count === 2 ? 2 : 1;
             const unitW = w / unitCount;
+            const backZ = d / 2 - style.backT / 2;
+            const backFrontZ = d / 2 - style.backT;
+            const backCenterY = 0.43 + style.backH / 2;
+            const addBox = (sx, sy, sz, mat, x, y, z, rz = 0) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+                m.position.set(x, y, z);
+                if (rz) m.rotation.z = rz;
+                m.castShadow = true;
+                g.add(m);
+                return m;
+            };
+
             for (let u = 0; u < unitCount; u++) {
                 const cx = unitCount === 2 ? (-w / 2 + unitW * (u + 0.5)) : 0;
 
-                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.36, 0.07), frameMat);
-                leg.position.set(cx, 0.18, 0);
-                g.add(leg);
+                // 底座／腳架（按相片：Phoenix/CT 為 A 形腳，Reen 為座墩）
+                if (style.id === 'reen') {
+                    addBox(Math.min(0.30, unitW * 0.72), 0.36, 0.30, frameMat, cx, 0.18, 0.01);
+                    addBox(Math.min(0.34, unitW * 0.8), 0.025, 0.34, frameMat, cx, 0.013, 0.01);
+                } else {
+                    [-0.34, 0.34].forEach(f => {
+                        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.37, 10), frameMat);
+                        leg.position.set(cx + unitW * f, 0.185, 0.02);
+                        g.add(leg);
+                    });
+                    const diag = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.46, 10), frameMat);
+                    diag.position.set(cx, 0.19, 0.02);
+                    diag.rotation.z = 0.72;
+                    g.add(diag);
+                    addBox(Math.min(0.34, unitW * 0.8), 0.02, 0.26, frameMat, cx, 0.01, 0.02);
+                }
 
-                const basePlate = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.32, unitW * 0.72), 0.02, 0.28), frameMat);
-                basePlate.position.set(cx, 0.01, 0);
-                g.add(basePlate);
+                // 坐墊＋飾邊
+                addBox(unitW - 0.02, style.panT, d - 0.04, cushionMat, cx, 0.36 + style.panT / 2, 0);
+                addBox(unitW - 0.02, 0.016, 0.018, trimMat, cx, 0.36 + style.panT - 0.008, -d / 2 + 0.03);
+                if (style.id === 'reen') {
+                    [-0.18, 0.18].forEach(f => addBox(0.012, 0.008, d - 0.12, darkMat, cx + unitW * f, 0.36 + style.panT + 0.002, 0));
+                }
 
-                const seatPan = new THREE.Mesh(new THREE.BoxGeometry(unitW - 0.02, 0.09, d - 0.04), cushionMat);
-                seatPan.position.set(cx, 0.405, 0);
-                seatPan.castShadow = true;
-                g.add(seatPan);
+                // 靠背
+                addBox(unitW - 0.02, style.backH, style.backT, cushionMat, cx, backCenterY, backZ);
+                if (style.id === 'blenheim') {
+                    // 黑色下腰墊＋圓形花紋示意
+                    addBox(unitW - 0.06, 0.20, 0.035, blackMat, cx, 0.56, backFrontZ - 0.016);
+                    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+                        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.006, 8, 20), darkMat);
+                        ring.position.set(cx + (c - 1) * unitW * 0.27, 0.82 + r * 0.17, backFrontZ - 0.006);
+                        g.add(ring);
+                    }
+                    addBox(0.20, 0.17, 0.07, cushionMat, cx, 1.13, backZ);
+                    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.017, 10, 28, Math.PI), handleMat);
+                    handle.position.set(cx, 1.10, d / 2 - 0.028);
+                    g.add(handle);
+                } else if (style.id === 'sirius') {
+                    addBox(unitW - 0.08, 0.34, 0.02, darkMat, cx, 0.86, backFrontZ - 0.008);
+                    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.018, 10, 28), handleMat);
+                    loop.position.set(cx, 1.13, d / 2 - 0.03);
+                    loop.scale.set(1, 1.32, 1);
+                    g.add(loop);
+                } else if (style.id === 'cteco') {
+                    [-1, 1].forEach(side => addBox(0.045, style.backH - 0.04, 0.025, trimMat,
+                        cx + side * (unitW / 2 - 0.035), backCenterY, backFrontZ - 0.01));
+                    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.016, 10, 28, Math.PI), handleMat);
+                    loop.position.set(cx, 1.08, d / 2 - 0.028);
+                    g.add(loop);
+                    addBox(0.17, 0.21, 0.075, blackMat, cx, 1.11, backZ);
+                    [1.16, 1.05].forEach(hy => {
+                        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 16),
+                            new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.5 }));
+                        hole.rotation.x = Math.PI / 2;
+                        hole.position.set(cx, hy, backZ - 0.042);
+                        g.add(hole);
+                    });
+                } else if (style.id === 'reen') {
+                    [-0.24, 0.24].forEach(f => addBox(0.012, style.backH * 0.72, 0.012, darkMat,
+                        cx + unitW * f, backCenterY, backFrontZ - 0.006));
+                    [-1, 1].forEach(side => {
+                        const wing = addBox(0.05, 0.34, 0.07, cushionMat, cx + side * (unitW / 2 - 0.045), 0.98, backFrontZ - 0.02);
+                        wing.rotation.y = -side * 0.28;
+                    });
+                    const rearHandle = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.015, 10, 24, Math.PI), handleMat);
+                    rearHandle.position.set(cx, 0.82, d / 2 - 0.022);
+                    rearHandle.rotation.z = Math.PI;
+                    g.add(rearHandle);
+                }
 
-                const backrest = new THREE.Mesh(new THREE.BoxGeometry(unitW - 0.02, 0.58, 0.09), cushionMat);
-                backrest.position.set(cx, 0.72, d / 2 - 0.045);
-                backrest.castShadow = true;
-                g.add(backrest);
-
-                const headrest = new THREE.Mesh(new THREE.BoxGeometry(unitW * 0.55, 0.15, 0.08), cushionMat);
-                headrest.position.set(cx, 1.08, d / 2 - 0.045);
-                g.add(headrest);
+                // 三點式安全帶：斜肩帶＋腰帶＋紅色扣
+                const beltLen = Math.hypot(unitW * 0.52, style.backH * 0.86);
+                const belt = addBox(0.048, beltLen, 0.012, beltMat,
+                    cx + unitW * 0.10, backCenterY + 0.02, backFrontZ - 0.014,
+                    Math.atan2(unitW * 0.52, style.backH * 0.86));
+                belt.castShadow = false;
+                addBox(unitW - 0.10, 0.042, 0.012, beltMat, cx, 0.50, backFrontZ - 0.03);
+                addBox(0.045, 0.055, 0.03, new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }),
+                    cx - unitW * 0.18, 0.50, backFrontZ - 0.045);
 
                 if (isQR) {
-                    const lockRed = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.05, 0.05, 0.05),
-                        new THREE.MeshStandardMaterial({ color: 0xef4444 })
-                    );
-                    lockRed.position.set(cx, 0.34, -d / 2 + 0.05);
-                    g.add(lockRed);
+                    addBox(0.05, 0.05, 0.05, new THREE.MeshStandardMaterial({ color: 0xef4444 }),
+                        cx, 0.34, -d / 2 + 0.05);
                 }
+                // 類型識別小飾條（快拆藍／倒後橙／輪拱啡）
+                addBox(unitW - 0.06, 0.018, 0.014, typeMat, cx, 0.43 + style.backH - 0.02, backFrontZ - 0.008);
             }
 
-            const armL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, d * 0.65), frameMat);
-            armL.position.set(-w / 2 + 0.015, 0.58, -0.02);
-            g.add(armL);
-
-            const armR = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, d * 0.65), frameMat);
-            armR.position.set(w / 2 - 0.015, 0.58, -0.02);
-            g.add(armR);
-
-            if (isRearFacing) {
-                g.rotation.y = Math.PI;
+            // 扶手選配（收喺座位闊度內）
+            if (seatArmrestOn) {
+                [-1, 1].forEach(side => {
+                    addBox(0.05, 0.045, d * 0.58, blackMat, side * (w / 2 - 0.035), 0.63, -0.02);
+                    addBox(0.028, 0.20, 0.028, frameMat, side * (w / 2 - 0.035), 0.52, d * 0.18);
+                });
             }
+
+            if (isRearFacing) g.rotation.y = Math.PI;
             return g;
         }
 
@@ -7088,6 +7342,7 @@
             if (dSel) dSel.value = activeModelId;
             syncSeatWidthPresetButtons();
             updateTailLiftButtonUI();
+            updateSeatStylePreview();
         }
 
         function toggleTailLift() {
@@ -7190,6 +7445,122 @@
                 messages.push(`<li class="text-emerald-400 flex items-start gap-1.5"><span>✓</span> 全部空間間距（膝部≥${minKnee}mm、左中通道≥${dims.minLeftAisleWidth}mm）與路軌數量均符合標準</li>`);
             }
             document.getElementById('validationMessages').innerHTML = messages.join('');
+        }
+
+
+
+        // === 真款座位預覽：純文字選項＋色卡（不提供實物相／插圖）===
+        function renderSeatStyleCards() {
+            const grid = document.getElementById('seatStyleGrid');
+            if (!grid) return;
+            grid.innerHTML = Object.values(SEAT_STYLES).map(style => `
+                <div class="seat-style-card-wrap">
+                    <button type="button" class="seat-style-card" data-seat-style="${style.id}" onclick="setSeatStyle('${style.id}')" aria-pressed="false" aria-label="預覽${style.name}">
+                        <span class="seat-style-name">${style.name}<span class="seat-style-check">預覽中</span></span>
+                        <span class="seat-style-desc">${style.desc}</span>
+                    </button>
+                    <a class="seat-card-catalog" href="${style.catalog}" target="_blank" rel="noopener noreferrer" aria-label="查看${style.name} Catalog（新分頁）">Catalog ↗</a>
+                </div>`).join('');
+            const colorGrid = document.getElementById('seatColorGrid');
+            if (colorGrid) {
+                colorGrid.innerHTML = SEAT_COLORS.map(c => `
+                    <button type="button" class="seat-color-swatch" data-seat-color="${c.hex}" style="background:${c.hex}"
+                        onclick="setSeatColor('${c.hex}')" aria-pressed="false"
+                        title="${c.name}${c.code ? ' ' + c.code : ''}" aria-label="座椅顏色 ${c.name}${c.code ? ' ' + c.code : ''}"></button>`).join('');
+            }
+        }
+        function updateSeatStylePreview() {
+            const style = getActiveSeatStyle();
+            const grid = document.getElementById('seatStyleGrid');
+            if (grid && !grid.children.length) renderSeatStyleCards();
+            document.querySelectorAll('[data-seat-style]').forEach(btn => {
+                const on = btn.getAttribute('data-seat-style') === style.id;
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('[data-model-width]').forEach(btn => {
+                const w = Number(btn.getAttribute('data-model-width'));
+                const on = w === currentSeatModelWidth() && dims.seatWidth === w;
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                btn.disabled = !style.widths.includes(w);
+                btn.title = style.widths.includes(w) ? '' : `${style.name} 只有 420mm`;
+            });
+            document.querySelectorAll('[data-armrest]').forEach(btn => {
+                const on = (btn.getAttribute('data-armrest') === 'on') === seatArmrestOn;
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('[data-seat-color]').forEach(btn => {
+                const on = btn.getAttribute('data-seat-color') === seatColorHex;
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            const color = getSeatColor();
+            const colorName = document.getElementById('seatColorName');
+            if (colorName) colorName.textContent = color.code ? `${color.name} ${color.code}` : color.name;
+            const body = document.getElementById('seatStyleBody');
+            if (body) body.classList.toggle('hidden', seatStylePanelHidden);
+            const toggleBtn = document.getElementById('seatStyleToggleBtn');
+            if (toggleBtn) {
+                toggleBtn.textContent = seatStylePanelHidden ? '顯示' : '隱藏';
+                toggleBtn.setAttribute('aria-expanded', seatStylePanelHidden ? 'false' : 'true');
+            }
+            const caption = document.getElementById('seatStyleCaption');
+            if (caption) caption.innerHTML = `${style.name} · ${currentSeatModelWidth()}mm · 三點式安全帶`
+                + ` <span>· ${color.code ? color.name + ' ' + color.code : color.name} · 扶手${seatArmrestOn ? '有（選配）' : '無'} · 現時座寬 ${dims.seatWidth} × 深 ${dims.seatDepth} mm</span>`
+                + `<br><a class="seat-catalog-link" href="${style.catalog}" target="_blank" rel="noopener noreferrer">查看 ${style.name} Catalog ↗</a>`;
+            const status = document.getElementById('seatStyleStatus');
+            if (status) status.textContent = `目前：${style.name}`;
+        }
+        function applySeatModelWidth(width) {
+            dims.seatWidth = width;
+            [items, altItems].forEach(list => {
+                if (Array.isArray(list)) list.forEach(it => { if (it.type === 'seat') it.width = width; });
+            });
+        }
+        function setSeatStyle(styleId) {
+            if (!SEAT_STYLES[styleId]) return;
+            activeSeatStyleId = styleId;
+            seatStorageSet('rehab_bus_seat_model_v2', styleId);
+            applySeatModelWidth(currentSeatModelWidth());
+            syncDimSlidersFromState();
+            renderAll();
+            showToast(`真款座位預覽：${SEAT_STYLES[styleId].name} ${currentSeatModelWidth()}mm（已套用到乘客座位 2D／3D）`);
+        }
+        function setSeatModelWidth(width) {
+            const style = getActiveSeatStyle();
+            if (!style.widths.includes(width)) {
+                showToast(`${style.name} 只有 420mm；380mm 只適用於 Reen Seat`);
+                return;
+            }
+            seatModelWidth = width;
+            seatStorageSet('rehab_bus_seat_model_width_v2', String(width));
+            applySeatModelWidth(width);
+            syncDimSlidersFromState();
+            renderAll();
+            showToast(`${style.name} 座寬已設為 ${width}mm（乘客座位，位置不變）`);
+        }
+        function setSeatColor(hex) {
+            if (!SEAT_COLORS.some(c => c.hex === hex)) return;
+            seatColorHex = hex;
+            seatStorageSet('rehab_bus_seat_color_v2', hex);
+            updateSeatStylePreview();
+            renderAll();
+            const c = getSeatColor();
+            showToast(`座椅顏色：${c.code ? c.name + ' ' + c.code : c.name}（已套用到乘客座位 2D／3D）`);
+        }
+        function setSeatArmrest(on) {
+            seatArmrestOn = Boolean(on);
+            seatStorageSet('rehab_bus_seat_armrest_v2', seatArmrestOn ? 'on' : 'off');
+            updateSeatStylePreview();
+            renderAll();
+            showToast(seatArmrestOn ? '已加上選配扶手預覽' : '已取消扶手預覽');
+        }
+        function toggleSeatStylePanel() {
+            seatStylePanelHidden = !seatStylePanelHidden;
+            seatStorageSet('rehab_bus_seat_panel_hidden_v2', seatStylePanelHidden ? 'hidden' : 'shown');
+            updateSeatStylePreview();
         }
 
         function renderAll() {
@@ -7305,6 +7676,9 @@
                 document.getElementById('activeLoadedTitle').textContent = defaultRec.title;
                 document.getElementById('activeLoadedCert').textContent = `TA: ${defaultRec.ta_cert_no}`;
             }
+            renderSeatStyleCards();
+            applySeatModelWidth(currentSeatModelWidth());
+            updateSeatStylePreview();
             syncDimSlidersFromState();
             renderZoneTrackControls();
             renderPresetList();
@@ -7315,3 +7689,4 @@
     </script>
 </body>
 </html>
+        
